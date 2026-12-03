@@ -123,6 +123,9 @@ BUILD-BRIEF.md, README.md
 ```
 
 **How content works**
+- `site.launched` (in `site.ts`): `false` = pre-launch copy ("Coming soon"). Set `true` on launch day to show "Now delivering" and the live Open now/Closed badges (Sri Lanka time, `src/data/hours.ts` + `OpenStatus.astro`).
+- Signature cards: set `image` in `signature` (`menu.ts`) to switch a card to photo mode.
+- `halalCert` and `geo` in `site.ts`: fill when known (footer text / JSON-LD).
 - `price: null` → shows "Price soon". Set a number (LKR) → shows `Rs 1,450` and is automatically added to the JSON-LD.
 - Empty `url` in `site.order` → shows "Coming soon" in the order sheet.
 - Empty social links are hidden automatically.
@@ -162,6 +165,8 @@ Checked on mobile (390px) and desktop (1440px) screenshots.
 
 ## 8. Waiting on (from the owner)
 
+> The live, detailed checklist is in **TODO.md**. Keep it updated.
+
 - [ ] **Food photos**: the most important missing piece
 - [ ] Prices, add-ons, desserts, drinks
 - [ ] Live store links: PickMe, Uber Eats, MyParcel.lk
@@ -187,6 +192,7 @@ Checked on mobile (390px) and desktop (1440px) screenshots.
 ## 10. Commands
 
 ```bash
+nvm use          # Node 22.23.4+ required by Astro 7.4 (see .nvmrc)
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # → dist/

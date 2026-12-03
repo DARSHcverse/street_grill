@@ -1,5 +1,6 @@
 // Menu content. Prices in LKR. Set `price` to a number when confirmed;
 // `null` shows "Price soon". `tags` are short labels shown on the item.
+import type { ImageMetadata } from 'astro';
 
 export interface MenuItem {
   name: string;
@@ -117,11 +118,20 @@ export const teaTimeMenu: MenuSection[] = [
   },
 ];
 
-export const signature = [
-  { no: '01', meat: 'Chicken', note: 'Classic, Spicy or Sri Lankan' },
-  { no: '02', meat: 'Beef', note: 'Slow-marinated, grilled' },
-  { no: '03', meat: 'Fish', note: 'Lighter, zesty, fresh' },
-  { no: '04', meat: 'Lamb', note: 'Rich, spiced, the big one' },
+// Photo slots: import a photo from src/assets and set `image` to show it on the card,
+// e.g. `import chicken from '../assets/food/chicken-shawarma.jpg'` then `image: chicken`.
+export interface SignatureCard {
+  no: string;
+  meat: string;
+  note: string;
+  image: ImageMetadata | null;
+}
+
+export const signature: SignatureCard[] = [
+  { no: '01', meat: 'Chicken', note: 'Classic, Spicy or Sri Lankan', image: null },
+  { no: '02', meat: 'Beef', note: 'Grilled and wrapped hot', image: null },
+  { no: '03', meat: 'Fish', note: 'The lighter wrap', image: null },
+  { no: '04', meat: 'Lamb / Mutton', note: 'Rich and spiced', image: null },
 ];
 
 export const formatPrice = (p: number | null) =>

@@ -42,7 +42,10 @@ const schema = {
   description: site.description,
   telephone: site.phone,
   email: site.email,
-  servesCuisine: ['Shawarma', 'Middle Eastern', 'Sri Lankan', 'Halal', 'Street Food'],
+  servesCuisine: ['Shawarma', 'Middle Eastern', 'Sri Lankan', 'Street Food'],
+  ...(site.geo && {
+    geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  }),
   priceRange: 'Rs',
   acceptsReservations: false,
   address: {

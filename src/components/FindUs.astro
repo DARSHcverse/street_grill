@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-dark.png';
 import { site } from '../data/site';
+import OpenStatus from './OpenStatus.astro';
 const socials = Object.entries(site.social).filter(([, url]) => url);
 const year = new Date().getFullYear();
 ---
@@ -14,8 +15,8 @@ const year = new Date().getFullYear();
         {site.address.street},<br />{site.address.locality}, {site.address.city}
       </address>
       <dl class="mt-8 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-lg">
-        <dt class="text-ash">Street Grill</dt><dd class="font-bold">{site.hours.restaurant.label}, {site.hours.restaurant.display}</dd>
-        <dt class="text-ash">Tea Time</dt><dd class="font-bold">{site.hours.teaTime.label}, {site.hours.teaTime.display}</dd>
+        <dt class="text-ash">Street Grill</dt><dd class="font-bold">{site.hours.restaurant.label}, {site.hours.restaurant.display}{site.launched && <span class="mt-1 block text-base font-semibold text-cream/80"><OpenStatus hours={site.hours.restaurant} /></span>}</dd>
+        <dt class="text-ash">Tea Time</dt><dd class="font-bold">{site.hours.teaTime.label}, {site.hours.teaTime.display}{site.launched && <span class="mt-1 block text-base font-semibold text-cream/80"><OpenStatus hours={site.hours.teaTime} /></span>}</dd>
         <dt class="text-ash">Phone</dt><dd><a class="font-bold hover:text-fire" href={site.phoneHref}>{site.phone}</a></dd>
         <dt class="text-ash">Email</dt><dd><a class="text-base font-bold [overflow-wrap:anywhere] hover:text-fire" href={`mailto:${site.email}`}>{site.email}</a></dd>
       </dl>
@@ -26,7 +27,7 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Map loads only on tap: no third-party cost on page load -->
-    <div class="reveal relative min-h-[360px] overflow-hidden rounded-[2rem] border border-cream/10 bg-coal-2" data-map>
+    <div class="reveal relative min-h-[360px] overflow-hidden rounded-[2rem] border border-cream/10 bg-coal-2" data-map data-src={site.mapsEmbed}>
       <button type="button" class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center" data-map-load>
         <span class="grate absolute inset-0" aria-hidden="true"></span>
         <span class="relative grid size-20 place-items-center rounded-full bg-fire text-coal shadow-[0_0_0_12px_rgb(255_115_8/0.15),0_0_0_28px_rgb(255_115_8/0.07)]">
@@ -47,7 +48,7 @@ const year = new Date().getFullYear();
         {socials.map(([name, url]) => <li><a href={url} target="_blank" rel="noopener" class="hover:text-fire">{name}</a></li>)}
       </ul>
     )}
-    <p class="text-sm text-ash">© {year} {site.company}. Halal certified.</p>
+    <p class="text-sm text-ash">© {year} {site.company}. Halal certified{site.halalCert && ` (${site.halalCert})`}.</p>
   </div>
 </footer>
 
@@ -55,8 +56,9 @@ const year = new Date().getFullYear();
   const btn = document.querySelector<HTMLButtonElement>('[data-map-load]');
   btn?.addEventListener('click', () => {
     const wrap = btn.parentElement!;
+    if (!wrap.dataset.src) return;
     const f = document.createElement('iframe');
-    f.src = 'https://www.google.com/maps?q=No.+338+Rathnapura+Road,+Munagama,+Horana,+Sri+Lanka&output=embed';
+    f.src = wrap.dataset.src;
     f.title = 'Street Grill location on Google Maps';
     f.loading = 'lazy';
     f.referrerPolicy = 'no-referrer-when-downgrade';

@@ -73,9 +73,15 @@ import { site } from '../data/site';
     <h2 id="why-title" class="sr-only">Why Street Grill</h2>
     <ul class="grid gap-px overflow-hidden rounded-[2rem] border border-cream/10 bg-cream/10 md:grid-cols-3">
       {[
-        { k: '100%', t: 'Halal', d: 'Certified halal kitchen. Every meat, every sauce, every time.' },
-        { k: 'Fresh', t: 'Off the grill', d: 'Marinated overnight, grilled and sliced when you order. Nothing pre-wrapped.' },
-        { k: 'Hot', t: 'To your door', d: 'Delivered around Horana and Munagama through PickMe, Uber Eats and MyParcel.lk.' },
+        { k: '100%', t: 'Halal', d: 'Halal certified. Eat with confidence.' },
+        { k: 'Fresh', t: 'Off the grill', d: 'Shawarma, mandi and wings, straight off the grill and wrapped hot.' },
+        {
+          k: 'Hot',
+          t: 'To your door',
+          d: site.launched
+            ? 'Delivered around Horana and Munagama through PickMe, Uber Eats and MyParcel.lk.'
+            : 'Delivery around Horana and Munagama through PickMe, Uber Eats and MyParcel.lk, starting soon.',
+        },
       ].map((w) => (
         <li class="reveal bg-coal p-8 md:p-10">
           <p class="display text-7xl text-fire md:text-8xl">{w.k}</p>

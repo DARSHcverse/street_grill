@@ -1,0 +1,34 @@
+---
+// Live "Open now / Closed" line in Sri Lanka time. Renders the plain hours
+// in HTML (works without JS), then a tiny script swaps in the live status.
+// Only rendered once site.launched is true, so it never says "Open" pre-launch.
+import type { Hours } from '../data/hours';
+interface Props {
+  hours: Hours;
+  class?: string;
+}
+const { hours, class: cls = '' } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2', cls]} data-open-status={JSON.stringify(hours)}>
+  <span class="size-2 shrink-0 rounded-full bg-ash" data-dot aria-hidden="true"></span>
+  <span data-text>{hours.display}</span>
+</span>
+
+<script>
+  import { colomboMinutes, isOpen, statusText, type Hours } from '../data/hours';
+
+  const update = () => {
+    const now = colomboMinutes();
+    document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+      const h = JSON.parse(el.dataset.openStatus!) as Hours;
+      const open = isOpen(h, now);
+      el.querySelector('[data-text]')!.textContent = statusText(h, now);
+      const dot = el.querySelector<HTMLElement>('[data-dot]')!;
+      dot.classList.toggle('bg-ash', !open);
+      dot.classList.toggle('bg-green-400', open);
+    });
+  };
+  update();
+  setInterval(update, 60_000);
+</script>
