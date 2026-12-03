@@ -1,0 +1,31 @@
+---
+import { signature } from '../data/menu';
+---
+
+<section id="signature" class="relative overflow-hidden pt-28 pb-24 md:pt-40 md:pb-32">
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="display reveal text-[18vw] md:text-[9rem]">
+        Four meats.<br /><span class="text-fire">One fire.</span>
+      </h2>
+      <p class="reveal max-w-sm text-lg text-cream/75">
+        Shawarma is what we're here for. Every meat is marinated overnight, grilled on the spit and shaved to order. Wrapped hot, never sitting around.
+      </p>
+    </div>
+
+    <ol class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {signature.map((s) => (
+        <li class="reveal group relative flex min-h-60 flex-col sm:aspect-[4/5] justify-between overflow-hidden rounded-[1.75rem] border border-cream/10 bg-coal-2 p-6 transition-colors duration-500 hover:border-fire/60 hover:bg-coal-3 md:p-7">
+          <div class="grate absolute inset-0 opacity-60" aria-hidden="true" />
+          <div class="absolute -right-6 -bottom-10 size-48 rounded-full bg-fire/25 blur-3xl transition-transform duration-700 group-hover:scale-150" aria-hidden="true" />
+          <span class="display relative text-7xl text-transparent sm:text-8xl [-webkit-text-stroke:1.5px_var(--color-fire)]">{s.no}</span>
+          <div class="relative">
+            <p class="text-xs font-bold tracking-[0.25em] text-fire uppercase">Shawarma</p>
+            <h3 class="display mt-1 text-6xl md:text-7xl">{s.meat}</h3>
+            <p class="mt-3 text-cream/70">{s.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
