@@ -42,7 +42,7 @@ export const site = {
   // Social profiles. Leave '' to hide.
   social: {
     facebook: '',
-    instagram: '',
+    instagram: 'https://www.instagram.com/streetgrill_official/',
     tiktok: '',
   },
 } as const;

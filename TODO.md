@@ -12,7 +12,7 @@ Last updated: 3 Dec 2026. Tick items off as they're done.
 - [ ] Prices → `price` in `src/data/menu.ts`
 - [ ] Add-ons, desserts, soft drinks/juices
 - [ ] Halal certificate number/wording → `halalCert` in `src/data/site.ts` (shows in the footer)
-- [ ] Social URLs → `site.social` (they show automatically once filled)
+- [ ] Facebook + TikTok URLs → `site.social` (they show automatically once filled). Instagram done
 - [ ] Domain + dedicated email (swap `site.email`)
 
 ### Copy to confirm with the owner
@@ -46,4 +46,5 @@ These claims were softened because they aren't confirmed. If the owner confirms 
 - [x] Halal badge text fixed (it overflowed the circle and showed a stray "H")
 - [x] Structured data: removed "Halal" from `servesCuisine`, `geo` support added
 - [x] Photo slots on the 4 signature cards
+- [x] Instagram linked: @streetgrill_official (Find Us row, footer icon link, JSON-LD `sameAs`)
 - [x] Unconfirmed marketing claims softened (see "Copy to confirm" above)
