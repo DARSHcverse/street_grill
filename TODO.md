@@ -46,6 +46,7 @@ These claims were softened because they aren't confirmed. If the owner confirms 
 - [x] Scroll-scrubbed shawarma build hero (`ScrollBuild.astro`)
 - [x] Coffee-style meat switcher (`MeatSwitcher.astro`) replaces the 4 signature cards
 - [x] "Off the grill" photo band (`GrillBand.astro`)
+- [x] "Build your shawarma" builder, linked to the order set
 - [x] Order set: + on every dish, dishes fly and fall onto your table, Copy list, delivery app links (no checkout)
 - [x] Logos aspect-corrected (were stretched ~16% wide); header and footer logo sizes fixed
 
