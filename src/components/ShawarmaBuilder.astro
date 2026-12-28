@@ -1,5 +1,5 @@
 ---
-// "Build your shawarma": tap a meat, sauces and extras; each one drops onto the bread, then roll it up.
+// "Build your shawarma": tap a meat, then toppings, then sauce; each one drops onto the bread, then roll it up.
 // The finished wrap can be added to the order set (OrderSet.astro listens for the `sg:add` event).
 // Planner only: no checkout. Art lives in public/img/builder/ (top-down cut-outs).
 import { site } from '../data/site';
@@ -18,8 +18,10 @@ import { site } from '../data/site';
     <div class="glow" aria-hidden="true"></div>
     <div class="board" id="board" aria-hidden="true">
       <div class="shadow"></div>
-      <div class="bread" id="bread"></div>
-      <div class="band" id="band"></div>
+      <div class="asm" id="asm">
+        <div class="bread" id="bread"></div>
+        <div class="band" id="band"></div>
+      </div>
       <div class="rolled" id="rolled"></div>
       <div class="toast" id="toast"></div>
     </div>
@@ -68,7 +70,7 @@ import { site } from '../data/site';
 .stage{position:relative;display:grid;place-items:center;padding:10px 0}
 .sb .board{position:relative;width:min(84vw,460px);aspect-ratio:1}
 .sb .board .shadow{display:none;position:absolute;inset:6% 4% 0;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.65),transparent);transform:translateY(8%) scaleY(.9);filter:blur(6px)}
-.sb .bread{position:absolute;inset:0;transition:clip-path .7s cubic-bezier(.7,0,.2,1),transform .7s cubic-bezier(.7,0,.2,1);clip-path:inset(0 0 0 0 round 50%)}
+.sb .bread{position:absolute;inset:0;clip-path:inset(0 0 0 0 round 50%)}
 .sb .bread svg,.sb .bread img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 18px 24px rgb(0 0 0/.5))}
 .sb .band{position:absolute;inset:0;transition:transform .6s cubic-bezier(.7,0,.2,1)}
 .sb .layer{position:absolute;left:50%;top:50%;will-change:transform}
@@ -128,6 +130,22 @@ import { site } from '../data/site';
 .sb button{cursor:pointer}
 @media (min-width:900px){.sb{min-height:100svh;padding:80px 0 40px}}
 .sb .card h3{font-size:44px}
+.sb .board{perspective:1100px}
+.sb .asm{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 55%}
+.sb .flap{position:absolute;inset:0;z-index:5;transform-style:preserve-3d;pointer-events:none}
+.sb .flap img{width:100%;height:100%;display:block;object-fit:contain}
+.sb .flap.L{clip-path:inset(0 73% 0 0);transform-origin:27% 50%}
+.sb .flap.R{clip-path:inset(0 0 0 73%);transform-origin:73% 50%;z-index:6}
+.sb .band{z-index:2}
+.sb .rolled{z-index:8;inset:4%}
+@media (max-width:899px){
+ .sb.done .controls{display:none}
+ .sb.done .stage{transform:none}
+ .sb .finale{position:relative;inset:auto;display:none;transform:none;padding:8px 20px calc(110px + env(safe-area-inset-bottom))}
+ .sb .finale.show{display:block;animation:sbUp .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes sbUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.sb .steam{position:absolute;top:30%;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,rgb(255 255 255/.5),transparent 70%);filter:blur(4px);pointer-events:none;z-index:9}
 .sb .summary{font-size:15px;line-height:1.5}
 @media (min-width:900px){.sb .chip{width:112px;padding:12px 8px 14px}.sb .chip .thumb{width:80px;height:60px}.sb .chip span{font-size:13px}.sb .tab{min-height:44px;padding:0 18px;font-size:14px}.sb .summary{font-size:16px;max-width:300px}}
 @media (max-width:767px){.sb .controls{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.sb .finale{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
@@ -165,20 +183,24 @@ const ROLLED=`<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><g t
 /* ---------- Menu config ---------- */
 const GROUPS=[
  {id:'meat', label:'Meat', single:true, items:[['chicken','Chicken'],['beef','Beef'],['lamb','Lamb']]},
+ {id:'toppings',label:'Toppings',items:[['lettuce','Lettuce'],['tomato','Tomato'],['onion','Onion & parsley'],['pickles','Pickles'],['fries','Fries']]},
  {id:'sauce',label:'Sauce',items:[['garlic','Garlic'],['chilli','Chilli']]},
- {id:'extras',label:'Extras',items:[['pickles','Pickles'],['tomato','Tomato'],['onion','Onion & parsley'],['lettuce','Lettuce'],['fries','Fries']]},
 ];
 // stacking order on the bread (bottom → top)
-const ORDER=['lettuce','chicken','beef','lamb','fish','tomato','onion','pickles','fries','cheese','garlic','chilli'];
+// meat first, toppings on the meat, sauce drizzled over everything
+const ORDER=['chicken','beef','lamb','fish','lettuce','onion','tomato','pickles','fries','cheese','garlic','chilli'];
 const NAMES=Object.fromEntries(GROUPS.flatMap(g=>g.items));
+const ALL=GROUPS.flatMap(g=>g.items.map(([k])=>k));
+const picked=()=>ALL.filter(k=>sel.has(k)); // always meat → toppings → sauce
 const ART_IMG=Object.fromEntries(['bread','rolled','chicken','beef','lamb','garlic','chilli','pickles','tomato','onion','fries','lettuce'].map(k=>[k,`/img/builder/${k}.webp`]));
 // where each ingredient lands on the bread: width % of board, offset x/y % of its own size, rotation
-const GEO={lettuce:{w:60,x:0,y:0,r:0},chicken:{w:44,x:0,y:-2,r:90},beef:{w:44,x:0,y:-2,r:90},lamb:{w:44,x:0,y:-2,r:90},
+const GEO={lettuce:{w:34,x:2,y:-118,r:0},chicken:{w:44,x:0,y:-2,r:90},beef:{w:44,x:0,y:-2,r:90},lamb:{w:44,x:0,y:-2,r:90},
  tomato:{w:30,x:-62,y:-48,r:-8},pickles:{w:32,x:58,y:52,r:10},onion:{w:32,x:55,y:-50,r:6},fries:{w:38,x:-50,y:42,r:-24},
- garlic:{w:34,x:-14,y:0,r:90},chilli:{w:34,x:16,y:4,r:90}};
+ garlic:{w:36,x:-14,y:0,r:90},chilli:{w:36,x:16,y:4,r:90}};
+const WRAP={chicken:'/img/wrap-chicken.webp',beef:'/img/wrap-beef.webp',lamb:'/img/wrap-beef.webp'};
 
 const root=document.querySelector('.sb');const $=s=>root.querySelector(s);
-const band=$('#band'),bread=$('#bread'),rolled=$('#rolled'),board=$('#board');
+const band=$('#band'),bread=$('#bread'),rolled=$('#rolled'),board=$('#board'),asm=$('#asm');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const art=(k)=>ART_IMG[k]?`<img src="${ART_IMG[k]}" alt="" decoding="async">`:ART[k];
 bread.innerHTML=ART_IMG.bread?`<img src="${ART_IMG.bread}" alt="">`:BREAD;
@@ -192,7 +214,7 @@ function renderChips(){const g=GROUPS.find(g=>g.id===tab);
  $('#chips').setAttribute('aria-label',g.label+' options')}
 function summary(){const meat=[...sel].find(k=>GROUPS[0].items.some(([m])=>m===k));
  $('#roll').disabled=!meat;
- $('#summary').innerHTML=meat?`<b>${NAMES[meat]}</b>${[...sel].filter(k=>k!==meat).map(k=>' · '+NAMES[k]).join('')}`:'Pick a meat to start.'}
+ $('#summary').innerHTML=meat?`<b>${NAMES[meat]}</b>${picked().filter(k=>k!==meat).map(k=>' · '+NAMES[k]).join('')}`:'Pick a meat to start.'}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1100)}
 
 function addLayer(k){
@@ -217,30 +239,71 @@ function toggle(k){const g=GROUPS.find(g=>g.items.some(([x])=>x===k));
  if(sel.has(k)){sel.delete(k);removeLayer(k)}
  else{ if(g.single){g.items.forEach(([x])=>{if(sel.has(x)){sel.delete(x);removeLayer(x)}})}
   sel.add(k);addLayer(k);toast('+ '+NAMES[k]);
-  if(g.id==='meat'&&tab==='meat')setTimeout(()=>{tab='sauce';renderTabs();renderChips()},650);}
+  if(g.id==='meat'&&tab==='meat')setTimeout(()=>{tab='toppings';renderTabs();renderChips()},650);}
  renderTabs();renderChips();summary()}
 
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;tab=t.dataset.tab;renderTabs();renderChips()});
 $('#chips').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)toggle(c.dataset.k)});
 
-function roll(){
- const fin=()=>{root.classList.add('done');$('#finalList').textContent=[...sel].map(k=>NAMES[k]).join(' · ');$('#finale').classList.add('show');$('#finale').inert=false};
- if(reduce){bread.style.opacity=0;band.style.opacity=0;rolled.style.opacity=1;fin();return}
- bread.style.clipPath='inset(30% 6% 30% 6% round 999px)';
- band.style.transform='scaleY(.55)';
- setTimeout(()=>{
-  bread.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});band.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
-  rolled.animate([{opacity:0,transform:'scale(.6) rotate(-20deg)'},{opacity:1,transform:'scale(1.08) rotate(4deg)',offset:.7},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-  setTimeout(fin,500)},650)}
-function reset(){sel.clear();band.innerHTML='';band.style.transform='';band.getAnimations().forEach(a=>a.cancel());bread.getAnimations().forEach(a=>a.cancel());rolled.getAnimations().forEach(a=>a.cancel());
- bread.style.clipPath='inset(0 0 0 0 round 50%)';bread.style.opacity='';band.style.opacity='';rolled.style.opacity=0;
+/* ---------- The wrap: gather → fold the sides → roll up → paper on ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const play=(el,kf,o)=>el.animate(kf,{fill:'forwards',easing:'cubic-bezier(.65,0,.25,1)',...o}).finished;
+let rolling=false;
+async function roll(){
+ if(rolling)return; rolling=true; $('#roll').disabled=true;
+ const meat=[...sel].find(k=>WRAP[k]);
+ rolled.innerHTML=`<img src="${WRAP[meat]||ART_IMG.rolled}" alt="">`;
+ const fin=()=>{root.classList.add('done');$('#finalList').textContent=picked().map(k=>NAMES[k]).join(' · ');$('#finale').classList.add('show');$('#finale').inert=false;rolling=false};
+ if(reduce){asm.style.opacity=0;rolled.style.opacity=1;fin();return}
+ const img=rolled.querySelector('img'); if(!img.complete) await new Promise(r=>{img.onload=img.onerror=r});
+
+ // 1. the fillings slide into a neat strip down the middle
+ band.querySelectorAll('.layer').forEach((l,i)=>l.animate([{filter:'brightness(1)'},{filter:'brightness(1.08)'},{filter:'brightness(1)'}],{duration:500,delay:i*30}));
+ await play(band,[{transform:'scale(1,1)'},{transform:'scale(.5,.92)'}],{duration:520});
+
+ // 2. fold the left side, then the right side, over the filling (real 3D flaps)
+ const mk=(side)=>{const f=document.createElement('div');f.className='flap '+side;f.innerHTML=bread.innerHTML;asm.appendChild(f);return f};
+ bread.style.clipPath='inset(0 27% 0 27%)';
+ const L=mk('L'),Rt=mk('R');
+ const fold=(el,deg)=>play(el,[
+   {transform:'rotateY(0deg)',filter:'brightness(1)'},
+   {transform:`rotateY(${deg*.55}deg) translateZ(30px)`,filter:'brightness(.82)',offset:.55},
+   {transform:`rotateY(${deg}deg) translateZ(2px)`,filter:'brightness(.9) saturate(1.1)'}],{duration:560});
+ await fold(L,178); await sleep(40); await fold(Rt,-178);
+ board.animate([{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:260});
+
+ // 3. roll it up from the bottom: tilt back, squash into a log and turn sideways
+ const rollAnim=play(asm,[
+   {transform:'rotateX(0) rotateZ(0) scale(1)',opacity:1},
+   {transform:'rotateX(45deg) rotateZ(-18deg) scale(.92,.74)',opacity:1,offset:.4},
+   {transform:'rotateX(62deg) rotateZ(-52deg) scale(.86,.52)',opacity:1,offset:.72},
+   {transform:'rotateX(64deg) rotateZ(-58deg) scale(.84,.5)',opacity:0}],{duration:1050});
+ await sleep(640);
+
+ // 4. the finished wrap lands where the log was, paper sweeping round it, little bounce
+ rolled.style.opacity=1;
+ play(rolled,[
+   {transform:'rotate(-30deg) scale(.82)',clipPath:'inset(0 100% 0 0)',opacity:1},
+   {transform:'rotate(-8deg) scale(.96)',clipPath:'inset(0 35% 0 0)',opacity:1,offset:.4},
+   {transform:'rotate(3deg) scale(1.05)',clipPath:'inset(0 0% 0 0)',opacity:1,offset:.72},
+   {transform:'rotate(-1deg) scale(.99)',clipPath:'inset(0 0 0 0)',opacity:1,offset:.88},
+   {transform:'rotate(0) scale(1)',clipPath:'inset(0 0 0 0)',opacity:1}],{duration:1000,easing:'cubic-bezier(.25,.7,.25,1)'});
+ await rollAnim; steam();
+ await sleep(380); fin();
+}
+function steam(){for(let i=0;i<5;i++){const p=document.createElement('span');p.className='steam';p.style.left=(38+i*6)+'%';board.appendChild(p);
+ p.animate([{transform:'translateY(0) scale(.6)',opacity:0},{opacity:.55,offset:.3},{transform:`translateY(-120px) translateX(${(i-2)*8}px) scale(1.6)`,opacity:0}],{duration:1600+i*120,delay:i*110,easing:'ease-out'}).onfinish=()=>p.remove()}}
+function reset(){if(rolling)return;sel.clear();band.innerHTML='';
+ [band,bread,rolled,asm].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transform='';el.style.opacity=''});
+ asm.querySelectorAll('.flap').forEach(f=>f.remove());
+ bread.style.clipPath='inset(0 0 0 0 round 50%)';rolled.style.opacity=0;
  root.classList.remove('done');$('#finale').classList.remove('show');$('#finale').inert=true;tab='meat';renderTabs();renderChips();summary()}
 $('#roll').addEventListener('click',roll);$('#reset').addEventListener('click',reset);$('#again').addEventListener('click',reset);
 root.querySelectorAll('.app').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')==='true'){e.preventDefault();toast('Delivery links go live soon')}}));
 renderTabs();renderChips();summary();
 $('#addset').addEventListener('click',e=>{
  const meat=[...sel].find(k=>GROUPS[0].items.some(([m])=>m===k)); if(!meat) return;
- const extras=[...sel].filter(k=>k!==meat).map(k=>NAMES[k]);
+ const extras=picked().filter(k=>k!==meat).map(k=>NAMES[k]);
  const name=NAMES[meat]==='Lamb'?'Lamb / Mutton Shawarma':NAMES[meat]+' Shawarma';
  const btn=e.currentTarget;
  document.dispatchEvent(new CustomEvent('sg:add',{detail:{name,opt:extras.length?extras.join(', '):'Plain',cat:'Shawarma',img:meat==='chicken'?'/img/wrap-chicken.webp':'/img/wrap-beef.webp',from:$('#rolled').getBoundingClientRect()}}));

@@ -113,7 +113,7 @@ src/
     MeatSwitcher.astro← #signature. Coffee-ad style: giant outlined meat word, wrap, floating ingredients,
                         colour wave wipe, swipe/arrows/dots. Meats + colours are in its frontmatter.
     GrillBand.astro   ← "Off the grill." full-bleed photo band (public/img/grill*.webp, AI image, swap for a real one)
-    ShawarmaBuilder.astro ← #build "Build your shawarma": pick meat/sauce/extras, each drops onto the bread,
+    ShawarmaBuilder.astro ← #build "Build your shawarma": Meat → Toppings → Sauce (stacked in that order), then a 3D fold-and-roll
                         "Roll it up", then delivery links + "Add to my order set" (fires the `sg:add` event).
                         Art in public/img/builder/. Menu config (GROUPS) is in its script.
     OrderSet.astro    ← "Set your own table" ORDER SET (see below)
