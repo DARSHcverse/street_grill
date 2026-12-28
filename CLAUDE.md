@@ -119,8 +119,10 @@ src/
     OrderSet.astro    ← "Set your own table" ORDER SET (see below)
     Hero.astro / Signature.astro ← old versions, no longer used on the page (kept for reference)
     Marquee.astro     ← rotated orange scrolling strip of menu words
-    MenuList.astro    ← reusable menu renderer (dark/light tone)
-    Sections.astro    ← The Menu (sticky category chips) + Tea Time + Why (Halal/Fresh/Hot)
+    InfoStrip.astro   ← 4 tiles under the hero: grill hours, tea stall, delivery, call/where
+    MenuList.astro    ← menu renderer: category TABS (one category at a time, sticky bar) + roomy item cards
+                        with an Add button. Without JS all categories show. Links to #m-<id> open that tab.
+    Sections.astro    ← The Menu (tabs + desktop 'Your table' panel) + Tea Time (tabs) + Why (Halal/Fresh/Hot)
     FindUs.astro      ← address, hours, call/directions, tap-to-load map + footer
     OrderSheet.astro  ← bottom-sheet popover listing the 3 delivery apps
   pages/index.astro   ← assembles everything + mobile sticky Order/Call bar

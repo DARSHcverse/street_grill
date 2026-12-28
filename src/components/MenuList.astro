@@ -1,47 +1,154 @@
 ---
+// Menu renderer: one category at a time (tabs), items as roomy cards.
+// Without JS every category is shown in a column (good for SEO / no-JS).
+// Order-set hooks: [data-dish] row, [data-add] button, [data-opt] chips. Keep them.
 import { formatPrice, dishImg, type MenuSection } from '../data/menu';
 interface Props {
   sections: MenuSection[];
   tone?: 'dark' | 'light';
+  id: string;
+  extraLink?: { href: string; label: string };
 }
-const { sections, tone = 'dark' } = Astro.props;
+const { sections, tone = 'dark', id, extraLink } = Astro.props;
 const light = tone === 'light';
 ---
 
-<div class="grid gap-14 md:gap-20">
-  {sections.map((sec) => (
-    <div id={`m-${sec.id}`} class="anchor reveal grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 lg:grid-cols-1 lg:gap-6">
-      <div>
-        <h3 class={`display text-6xl md:text-7xl ${light ? 'text-bark' : ''}`}>{sec.title}</h3>
-        {sec.blurb && <p class={`mt-3 max-w-xs ${light ? 'text-bark/85' : 'text-cream/65'}`}>{sec.blurb}</p>}
+<div class={`mt ${light ? 'mt-light' : ''}`} data-menutabs={id}>
+  <div class="mt-bar" data-js-only>
+    <div class="mt-tabs no-scrollbar">
+      <div class="mt-list" role="tablist" aria-label="Menu categories">
+      {sections.map((sec, i) => (
+        <button type="button" role="tab" id={`tab-${sec.id}`} aria-controls={`m-${sec.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="mt-tab">
+          {sec.title}<span class="mt-n">{sec.items.length}</span>
+        </button>
+      ))}
       </div>
-      <ul class={`divide-y ${light ? 'divide-bark/15 border-y border-bark/15' : 'divide-cream/10 border-y border-cream/10'}`}>
+      {extraLink && <a href={extraLink.href} class="mt-tab mt-link">{extraLink.label} →</a>}
+    </div>
+  </div>
+
+  {sections.map((sec) => (
+    <div id={`m-${sec.id}`} role="tabpanel" aria-labelledby={`tab-${sec.id}`} class="mt-panel anchor">
+      <div class="mt-head">
+        <h3 class="display mt-title">{sec.title}</h3>
+        {sec.blurb && <p class="mt-blurb">{sec.blurb}</p>}
+      </div>
+      <ul class="mt-grid">
         {sec.items.map((item) => (
-          <li class="py-5" data-dish={item.name} data-price={item.price ?? ''} data-img={dishImg[item.name] ?? ''} data-cat={sec.title}>
-            <div class="flex items-baseline gap-3">
-              <h4 class="condensed text-xl font-extrabold uppercase md:text-2xl">{item.name}</h4>
-              {item.tags?.map((t) => (
-                <span class="shrink-0 -translate-y-0.5 rounded-full bg-fire px-2.5 py-0.5 text-[0.65rem] font-extrabold tracking-wider text-coal uppercase">{t}</span>
-              ))}
-              <span class={`mx-1 hidden h-px flex-1 translate-y-[-0.3em] border-b border-dotted sm:block ${light ? 'border-bark/30' : 'border-cream/25'}`} aria-hidden="true" />
-              <span class={`ml-auto shrink-0 text-sm font-bold sm:ml-0 ${item.price === null ? (light ? 'text-bark/80' : 'text-ash') : light ? 'text-bark' : 'text-fire'}`}>
-                {formatPrice(item.price)}
-              </span>
-              <button type="button" data-add class={`add-btn ${light ? 'add-light' : ''}`} aria-label={`Add ${item.name} to your order set`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-              </button>
+          <li class="mt-card" data-dish={item.name} data-price={item.price ?? ''} data-img={dishImg[item.name] ?? ''} data-cat={sec.title}>
+            <div class="mt-top">
+              {dishImg[item.name] && <img src={dishImg[item.name]} alt="" width="64" height="64" loading="lazy" decoding="async" class="mt-thumb" />}
+              <div class="min-w-0">
+                <h4 class="condensed mt-name">{item.name}</h4>
+                {item.tags && (
+                  <p class="mt-tags">{item.tags.map((t) => <span>{t}</span>)}</p>
+                )}
+              </div>
             </div>
-            {item.desc && <p class={`mt-1.5 max-w-xl ${light ? 'text-bark/85' : 'text-cream/65'}`}>{item.desc}</p>}
+            {item.desc && <p class="mt-desc">{item.desc}</p>}
             {item.options && (
-              <ul class="mt-3 flex flex-wrap gap-2" aria-label="Choose an option">
+              <ul class="mt-opts" aria-label={`Choose your ${item.name}`}>
                 {item.options.map((o, oi) => (
-                  <li><button type="button" data-opt={o} aria-pressed={oi === 0 ? 'true' : 'false'} class={`opt rounded-full border px-3 py-1 text-xs font-semibold ${light ? 'border-bark/25 text-bark' : 'border-cream/20 text-cream/85'}`}>{o}</button></li>
+                  <li><button type="button" data-opt={o} aria-pressed={oi === 0 ? 'true' : 'false'} class="opt">{o}</button></li>
                 ))}
               </ul>
             )}
+            <div class="mt-foot">
+              <span class={`mt-price ${item.price === null ? 'soon' : ''}`}>{formatPrice(item.price)}</span>
+              <button type="button" data-add class="mt-add" aria-label={`Add ${item.name} to your order set`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" /></svg>
+                Add
+              </button>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   ))}
 </div>
+
+<script>
+  // Turn each menu into tabs. Links to #m-<id> (e.g. from the header) open that tab.
+  document.querySelectorAll<HTMLElement>('[data-menutabs]').forEach((root) => {
+    root.classList.add('is-tabs');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        show(i);
+        // keep the tab bar in view when switching from far down a long list
+        const bar = root.querySelector<HTMLElement>('.mt-bar')!;
+        if (bar.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+      });
+      t.addEventListener('keydown', (e) => {
+        const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); show((i + n + tabs.length) % tabs.length, true); }
+      });
+    });
+    const fromHash = () => {
+      const i = panels.findIndex((p) => '#' + p.id === location.hash);
+      if (i >= 0) { show(i); root.scrollIntoView({ block: 'start' }); }
+    };
+    addEventListener('hashchange', fromHash);
+    show(0);
+    fromHash();
+  });
+</script>
+
+<style is:global>
+  .mt { --ink: var(--color-cream); --soft: rgb(255 243 228 / .68); --line: rgb(255 243 228 / .1); --card: rgb(255 243 228 / .035); --bar: rgb(26 23 21 / .92); }
+  .mt-light { --ink: var(--color-bark); --soft: rgb(58 36 22 / .8); --line: rgb(58 36 22 / .14); --card: rgb(255 255 255 / .45); --bar: rgb(244 223 192 / .94); }
+  .mt [data-js-only] { display: none; }
+  .mt.is-tabs [data-js-only] { display: block; }
+
+  .mt-bar { position: sticky; top: 64px; z-index: 30; margin: 0 -20px 8px; padding: 10px 0; background: var(--bar); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  @media (min-width: 768px) { .mt-bar { top: 80px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 24px; padding: 8px; } }
+  .mt-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 20px; scroll-padding: 20px; }
+  @media (min-width: 768px) { .mt-tabs { padding: 0; flex-wrap: wrap; } }
+  .mt-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--ink); transition: background .2s, color .2s; }
+  .mt-tab:hover { background: var(--line); }
+  .mt-tab[aria-selected='true'] { background: var(--color-fire); color: var(--color-coal); }
+  .mt-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center; font-size: 11px; background: var(--line); }
+  .mt-tab[aria-selected='true'] .mt-n { background: rgb(0 0 0 / .18); }
+  .mt-list { display: flex; gap: 6px; }
+  @media (min-width: 768px) { .mt-list { flex-wrap: wrap; } }
+  .mt-opts .opt[aria-pressed='true'] { background: var(--color-fire); border-color: var(--color-fire); color: var(--color-coal); }
+  .mt-light .mt-opts .opt[aria-pressed='true'] { background: var(--color-bark); border-color: var(--color-bark); color: var(--color-chai); }
+  .mt-link { background: var(--color-chai); color: var(--color-bark); }
+
+  .mt-panel { padding-top: 32px; }
+  .mt:not(.is-tabs) .mt-panel + .mt-panel { margin-top: 48px; }
+  .mt-head { margin-bottom: 24px; }
+  .mt-title { font-size: clamp(44px, 12vw, 80px); color: var(--ink); }
+  .mt-blurb { margin-top: 10px; max-width: 46ch; font-size: 17px; line-height: 1.55; color: var(--soft); }
+
+  .mt-grid { display: grid; gap: 14px; }
+  @media (min-width: 640px) { .mt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+  .mt-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+  .mt-top { display: flex; align-items: center; gap: 14px; }
+  .mt-thumb { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .35)); }
+  .mt-name { font-size: 22px; line-height: 1.1; font-weight: 800; text-transform: uppercase; }
+  .mt-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mt-tags span { padding: 3px 10px; border-radius: 999px; background: var(--color-fire); color: var(--color-coal); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .mt-desc { font-size: 15px; line-height: 1.6; color: var(--soft); }
+  .mt-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mt-opts .opt { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .mt-foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mt-price { font-weight: 800; font-size: 17px; color: var(--color-fire); }
+  .mt-light .mt-price { color: var(--color-bark); }
+  .mt-price.soon { font-size: 14px; font-weight: 700; color: var(--soft); }
+  .mt-add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--color-fire); color: var(--color-coal); font-weight: 900; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; transition: transform .15s; }
+  .mt-add svg { width: 18px; height: 18px; }
+  .mt-add:active { transform: scale(.94); }
+  .mt-light .mt-add { background: var(--color-bark); color: var(--color-chai); }
+</style>

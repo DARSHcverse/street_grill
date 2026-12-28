@@ -5,39 +5,27 @@ import { site } from '../data/site';
 ---
 
 <!-- ================= MENU ================= -->
-<section id="menu" class="relative bg-coal-2 py-24 md:py-32">
-  <div class="mx-auto max-w-7xl px-5 md:px-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <h2 class="display reveal text-[22vw] leading-[0.8] md:text-[11rem]">The<br class="md:hidden" /> Menu</h2>
-      <p class="reveal max-w-xs text-sm text-ash">
-        Prices go live at launch. Final prices are always shown in the delivery app when you order.
+<section id="menu" class="relative bg-coal-2 py-20 md:py-28">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <div class="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <p class="text-xs font-extrabold tracking-[0.22em] text-fire uppercase">Full menu</p>
+        <h2 class="display reveal mt-3 text-[clamp(64px,18vw,150px)]">The Menu</h2>
+      </div>
+      <p class="reveal max-w-sm text-[17px] leading-relaxed text-cream/70">
+        Pick a category, tap <b class="text-cream">Add</b> on anything you fancy and we’ll set your table. Prices go live at launch.
       </p>
     </div>
 
-    <nav aria-label="Menu categories" class="sticky top-16 z-30 -mx-5 mt-10 border-y border-cream/10 bg-coal-2/90 backdrop-blur md:top-20 md:mx-0 md:rounded-full md:border">
-      <ul class="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3 md:justify-center md:px-3">
-        {mainMenu.map((s) => (
-          <li class="shrink-0">
-            <a href={`#m-${s.id}`} class="block rounded-full px-4 py-2 text-sm font-bold tracking-wide whitespace-nowrap uppercase transition hover:bg-fire hover:text-coal">
-              {s.title}
-            </a>
-          </li>
-        ))}
-        <li class="shrink-0">
-          <a href="#tea-time" class="block rounded-full bg-chai px-4 py-2 text-sm font-bold tracking-wide whitespace-nowrap text-bark uppercase transition hover:bg-fire hover:text-coal">Tea Time</a>
-        </li>
-      </ul>
-    </nav>
-
-    <div class="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div class="min-w-0"><MenuList sections={mainMenu} /></div>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+      <div class="min-w-0"><MenuList id="main" sections={mainMenu} extraLink={{ href: '#tea-time', label: 'Tea Time' }} /></div>
       <!-- Desktop: your table sits beside the menu and dishes fall onto it as you add them -->
       <aside data-panel class="hidden lg:block" aria-label="Your order set">
-        <div class="sticky top-40">
-          <p class="text-xs font-extrabold tracking-[0.2em] text-fire uppercase">Set your own table</p>
-          <p class="mt-2 mb-5 text-sm text-ash">Tap + on anything you fancy. We’ll lay it out, then you order it on your delivery app.</p>
-          <div class="table" data-table aria-hidden="true"><span class="table-empty">Tap + on the menu to set your table</span></div>
-          <button type="button" popovertarget="order-set" class="mt-6 w-full rounded-full bg-fire py-4 font-extrabold tracking-wider text-coal uppercase">Review my set</button>
+        <div class="sticky top-28 rounded-[28px] border border-cream/10 bg-coal/60 p-6">
+          <p class="text-xs font-extrabold tracking-[0.2em] text-fire uppercase">Your table</p>
+          <p class="mt-2 mb-5 text-[15px] leading-relaxed text-cream/70">Dishes you add land here. Then order them on your delivery app.</p>
+          <div class="table" data-table aria-hidden="true"><span class="table-empty">Tap Add on the menu to set your table</span></div>
+          <button type="button" popovertarget="order-set" class="mt-6 min-h-13 w-full rounded-full bg-fire py-4 font-extrabold tracking-wider text-coal uppercase">Review my set</button>
         </div>
       </aside>
     </div>
@@ -45,19 +33,19 @@ import { site } from '../data/site';
 </section>
 
 <!-- ================= TEA TIME ================= -->
-<section id="tea-time" class="relative overflow-hidden bg-chai py-24 text-bark md:py-32">
+<section id="tea-time" class="relative overflow-hidden bg-chai py-20 text-bark md:py-28">
   <div class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-fire/25 blur-3xl" aria-hidden="true"></div>
-  <div class="relative mx-auto max-w-7xl px-5 md:px-8">
-    <div class="grid items-end gap-8 md:grid-cols-[1.2fr_1fr]">
+  <div class="relative mx-auto max-w-6xl px-5 md:px-8">
+    <div class="grid items-end gap-8 md:grid-cols-[1.2fr_1fr] md:gap-16">
       <div>
         <p class="reveal inline-flex items-center gap-2 rounded-full bg-bark px-4 py-2 text-xs font-bold tracking-[0.2em] text-chai uppercase">
           Tea stall · {site.hours.teaTime.display}
         </p>
-        <h2 class="display reveal mt-5 text-[24vw] leading-[0.8] md:text-[12rem]">Tea<br />Time</h2>
+        <h2 class="display reveal mt-5 text-[clamp(72px,22vw,170px)] leading-[0.8]">Tea<br />Time</h2>
       </div>
       <div class="reveal">
         <!-- steaming cup -->
-        <svg viewBox="0 0 120 120" class="mb-6 size-24 md:size-28" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="mb-5 size-20 md:size-24" aria-hidden="true">
           <g class="steam" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".5">
             <path d="M44 34c-6-8 6-12 0-22" /><path d="M60 34c-6-8 6-12 0-22" /><path d="M76 34c-6-8 6-12 0-22" />
           </g>
@@ -65,22 +53,22 @@ import { site } from '../data/site';
           <path d="M94 54h6a12 12 0 0 1 0 24h-8" fill="none" stroke="#3a2416" stroke-width="7" />
           <rect x="18" y="100" width="84" height="8" rx="4" fill="#ff7308" />
         </svg>
-        <p class="text-xl leading-relaxed text-bark/85">
+        <p class="max-w-md text-lg leading-relaxed text-bark/85 md:text-xl">
           From 3pm the stall outside fires up. Strong karak chai, Sri Lankan milk tea and proper short eats. Samosas, rolls, patties and bun maska.
         </p>
       </div>
     </div>
-    <div class="mt-16">
-      <MenuList sections={teaTimeMenu} tone="light" />
+    <div class="mt-12">
+      <MenuList id="tea" sections={teaTimeMenu} tone="light" />
     </div>
   </div>
 </section>
 
 <!-- ================= WHY ================= -->
-<section class="relative py-24 md:py-32" aria-labelledby="why-title">
-  <div class="mx-auto max-w-7xl px-5 md:px-8">
+<section class="relative py-20 md:py-28" aria-labelledby="why-title">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
     <h2 id="why-title" class="sr-only">Why Street Grill</h2>
-    <ul class="grid gap-px overflow-hidden rounded-[2rem] border border-cream/10 bg-cream/10 md:grid-cols-3">
+    <ul class="grid gap-4 md:grid-cols-3 md:gap-5">
       {[
         { k: '100%', t: 'Halal', d: 'Halal certified. Eat with confidence.' },
         { k: 'Fresh', t: 'Off the grill', d: 'Shawarma, mandi and wings, straight off the grill and wrapped hot.' },
@@ -92,10 +80,10 @@ import { site } from '../data/site';
             : 'Delivery around Horana and Munagama through PickMe, Uber Eats and MyParcel.lk, starting soon.',
         },
       ].map((w) => (
-        <li class="reveal bg-coal p-8 md:p-10">
-          <p class="display text-7xl text-fire md:text-8xl">{w.k}</p>
+        <li class="reveal rounded-[28px] border border-cream/10 bg-coal-2 p-7 md:p-9">
+          <p class="display text-6xl text-fire md:text-7xl">{w.k}</p>
           <h3 class="condensed mt-2 text-2xl font-extrabold uppercase">{w.t}</h3>
-          <p class="mt-3 text-cream/70">{w.d}</p>
+          <p class="mt-3 text-[16px] leading-relaxed text-cream/70">{w.d}</p>
         </li>
       ))}
     </ul>

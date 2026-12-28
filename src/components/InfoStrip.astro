@@ -1,0 +1,47 @@
+---
+// The details people look for first, right under the hero: hours, tea stall, delivery, call, where.
+import { site } from '../data/site';
+import OpenStatus from './OpenStatus.astro';
+const apps = site.order.map((o) => o.name.replace(' Food', '')).join(' · ');
+---
+
+<section class="info" aria-label="Opening hours and contact">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <ul class="info-grid">
+      <li>
+        <p class="k">Grill</p>
+        <p class="v">{site.hours.restaurant.display}</p>
+        <p class="s">{site.launched ? <OpenStatus hours={site.hours.restaurant} /> : site.hours.restaurant.label}</p>
+      </li>
+      <li>
+        <p class="k">Tea stall</p>
+        <p class="v">{site.hours.teaTime.display}</p>
+        <p class="s">Chai &amp; short eats</p>
+      </li>
+      <li>
+        <p class="k">Delivery</p>
+        <p class="v">{site.launched ? 'Order now' : 'Opens soon'}</p>
+        <p class="s">{apps}</p>
+      </li>
+      <li>
+        <p class="k">Call us</p>
+        <a class="v link" href={site.phoneHref}>{site.phone.replace('+94 ', '0')}</a>
+        <a class="s link" href={site.mapsUrl} target="_blank" rel="noopener">{site.address.locality}, {site.address.city} →</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .info { padding: 40px 0; background: var(--color-coal); border-bottom: 1px solid rgb(255 243 228 / .08); }
+  .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 900px) { .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .info { padding: 48px 0; } }
+  li { padding: 18px; border-radius: 20px; background: var(--color-coal-2); border: 1px solid rgb(255 243 228 / .08); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  @media (min-width: 900px) { li { padding: 22px 24px; } }
+  .k { font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--color-fire); }
+  .v { margin-top: 4px; font-size: 20px; font-weight: 800; line-height: 1.15; font-stretch: 80%; font-variation-settings: 'wdth' 80; text-transform: uppercase; color: var(--color-cream); }
+  @media (min-width: 900px) { .v { font-size: 24px; } }
+  .s { font-size: 14px; line-height: 1.4; color: rgb(255 243 228 / .65); overflow-wrap: anywhere; }
+  .link { text-decoration: none; }
+  a.v:hover, a.s:hover { color: var(--color-fire); }
+</style>

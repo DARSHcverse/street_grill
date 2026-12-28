@@ -36,7 +36,7 @@ import { site } from '../data/site';
     </div>
   </div>
 
-  <div class="finale" id="finale" role="region" aria-labelledby="ft" aria-hidden="true">
+  <div class="finale" id="finale" role="region" aria-labelledby="ft" inert>
     <div class="card">
       <p class="kicker">Wrapped hot</p>
       <h3 id="ft" class="display">Looks good.<br />Now order it.</h3>
@@ -128,6 +128,8 @@ import { site } from '../data/site';
 .sb button{cursor:pointer}
 @media (min-width:900px){.sb{min-height:100svh;padding:80px 0 40px}}
 .sb .card h3{font-size:44px}
+.sb .summary{font-size:15px;line-height:1.5}
+@media (min-width:900px){.sb .chip{width:112px;padding:12px 8px 14px}.sb .chip .thumb{width:80px;height:60px}.sb .chip span{font-size:13px}.sb .tab{min-height:44px;padding:0 18px;font-size:14px}.sb .summary{font-size:16px;max-width:300px}}
 @media (max-width:767px){.sb .controls{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.sb .finale{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
@@ -222,7 +224,7 @@ $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');i
 $('#chips').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)toggle(c.dataset.k)});
 
 function roll(){
- const fin=()=>{root.classList.add('done');$('#finalList').textContent=[...sel].map(k=>NAMES[k]).join(' · ');$('#finale').classList.add('show');$('#finale').setAttribute('aria-hidden','false')};
+ const fin=()=>{root.classList.add('done');$('#finalList').textContent=[...sel].map(k=>NAMES[k]).join(' · ');$('#finale').classList.add('show');$('#finale').inert=false};
  if(reduce){bread.style.opacity=0;band.style.opacity=0;rolled.style.opacity=1;fin();return}
  bread.style.clipPath='inset(30% 6% 30% 6% round 999px)';
  band.style.transform='scaleY(.55)';
@@ -232,7 +234,7 @@ function roll(){
   setTimeout(fin,500)},650)}
 function reset(){sel.clear();band.innerHTML='';band.style.transform='';band.getAnimations().forEach(a=>a.cancel());bread.getAnimations().forEach(a=>a.cancel());rolled.getAnimations().forEach(a=>a.cancel());
  bread.style.clipPath='inset(0 0 0 0 round 50%)';bread.style.opacity='';band.style.opacity='';rolled.style.opacity=0;
- root.classList.remove('done');$('#finale').classList.remove('show');$('#finale').setAttribute('aria-hidden','true');tab='meat';renderTabs();renderChips();summary()}
+ root.classList.remove('done');$('#finale').classList.remove('show');$('#finale').inert=true;tab='meat';renderTabs();renderChips();summary()}
 $('#roll').addEventListener('click',roll);$('#reset').addEventListener('click',reset);$('#again').addEventListener('click',reset);
 root.querySelectorAll('.app').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')==='true'){e.preventDefault();toast('Delivery links go live soon')}}));
 renderTabs();renderChips();summary();
