@@ -29,8 +29,17 @@ import { site } from '../data/site';
       </ul>
     </nav>
 
-    <div class="mt-14">
-      <MenuList sections={mainMenu} />
+    <div class="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div class="min-w-0"><MenuList sections={mainMenu} /></div>
+      <!-- Desktop: your table sits beside the menu and dishes fall onto it as you add them -->
+      <aside data-panel class="hidden lg:block" aria-label="Your order set">
+        <div class="sticky top-40">
+          <p class="text-xs font-extrabold tracking-[0.2em] text-fire uppercase">Set your own table</p>
+          <p class="mt-2 mb-5 text-sm text-ash">Tap + on anything you fancy. We’ll lay it out, then you order it on your delivery app.</p>
+          <div class="table" data-table aria-hidden="true"><span class="table-empty">Tap + on the menu to set your table</span></div>
+          <button type="button" popovertarget="order-set" class="mt-6 w-full rounded-full bg-fire py-4 font-extrabold tracking-wider text-coal uppercase">Review my set</button>
+        </div>
+      </aside>
     </div>
   </div>
 </section>

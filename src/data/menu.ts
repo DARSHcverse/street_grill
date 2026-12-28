@@ -136,3 +136,14 @@ export const signature: SignatureCard[] = [
 
 export const formatPrice = (p: number | null) =>
   p === null ? 'Price soon' : `Rs ${p.toLocaleString('en-LK')}`;
+
+// Images used when a dish is added to the order set (top-down, transparent WebP in public/img).
+// Dishes without a photo yet get a branded plate. Add real photos here as they arrive.
+export const dishImg: Record<string, string> = {
+  'Chicken Shawarma': '/img/wrap-chicken.webp',
+  'Beef Shawarma': '/img/wrap-beef.webp',
+  'Fish Shawarma': '/img/wrap-chicken.webp',
+  'Lamb / Mutton Shawarma': '/img/wrap-beef.webp',
+  'House Special Loaded Fries': '/img/fries.webp',
+  'Beef Loaded Fries': '/img/fries.webp',
+};

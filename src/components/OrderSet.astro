@@ -1,0 +1,215 @@
+---
+// "Your order set": visitors tap + on menu items; each dish flies off and falls onto a table.
+// It is a planning list only. No checkout, no payment: it ends with the delivery app links
+// and a "Copy list" button so the set can be re-created in PickMe / Uber Eats / MyParcel.lk.
+import { site } from '../data/site';
+const live = site.order.some((o) => o.url);
+---
+
+<!-- Floating tray (appears after the first item is added) -->
+<button type="button" class="tray tray-float" popovertarget="order-set" data-tray aria-label="Your order set, 0 items" hidden>
+  <span class="tray-plate" aria-hidden="true"></span>
+  <span class="tray-n" data-count>0</span>
+</button>
+
+<div id="order-set" popover class="sheet os-sheet" data-sheet>
+  <div class="os-card">
+    <div class="os-head">
+      <div>
+        <p class="os-kick">Your order set</p>
+        <h2 class="display os-title">Your table</h2>
+      </div>
+      <button popovertarget="order-set" popovertargetaction="hide" class="os-x" aria-label="Close">×</button>
+    </div>
+    <div class="table" data-table aria-hidden="true"><span class="table-empty">Tap + on the menu to set your table</span></div>
+    <ul class="os-list" data-list></ul>
+    <p class="os-total" data-total></p>
+    <div class="os-actions">
+      <button type="button" class="os-copy" data-copy>Copy list</button>
+      <button type="button" class="os-clear" data-clear>Clear</button>
+    </div>
+    <p class="os-note">{live ? 'Order this set on your favourite app. Final prices are shown there.' : 'Delivery links go live soon. Copy your list and order it on the app once we’re live.'}</p>
+    <ul class="os-apps">
+      {site.order.map((o) => o.url ? (
+        <li><a href={o.url} target="_blank" rel="noopener" class="os-app">{o.name}<span aria-hidden="true">→</span></a></li>
+      ) : (
+        <li><span class="os-app off">{o.name}<small>Coming soon</small></span></li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style is:global>
+  .tray { position: fixed; z-index: 45; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; background: var(--color-coal-2); border: 2px solid var(--color-fire); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .7); display: grid; place-items: center; }
+  .tray[hidden], .tray-inline[hidden] { display: none; }
+  @media (max-width: 767px) { .tray-float { display: none !important; } }
+  .tray-inline .tray-plate { width: 28px; height: 28px; }
+  .tray-inline .tray .tray-n, .tray-inline .tray-n { position: absolute; top: -8px; right: -6px; }
+  .tray-plate { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #3a2a20 52%, #e9dccb 54%, #f5ecdf 70%, #cdbba5 72%); }
+  .tray-n { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--color-fire); color: var(--color-coal); font-weight: 900; font-size: 13px; display: grid; place-items: center; }
+  @media (min-width: 768px) { .tray { right: 28px; bottom: 28px; width: 72px; height: 72px; } }
+
+  .table { position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; margin: 0 auto; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #5a3a24 0%, #3a2416 55%, #24160d 100%);
+    box-shadow: inset 0 0 0 10px #2a1a10, inset 0 0 60px rgb(0 0 0 / .6), 0 30px 60px -20px rgb(0 0 0 / .8); }
+  .table::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: repeating-linear-gradient(-18deg, transparent 0 18px, rgb(0 0 0 / .08) 18px 20px); }
+  .table-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 22%; text-align: center; font-size: 14px; font-weight: 700; color: rgb(255 243 228 / .6); }
+  .dish { position: absolute; width: 34%; transform: translate(-50%, -50%); }
+  .dish img { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 10px rgb(0 0 0 / .55)); }
+  .dish .q { position: absolute; top: 4%; right: 4%; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--color-fire); color: var(--color-coal); font-weight: 900; font-size: 12px; display: grid; place-items: center; }
+  .flyer { position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none; width: 110px; will-change: transform; }
+  .flyer img { width: 100%; filter: drop-shadow(0 14px 12px rgb(0 0 0 / .5)); }
+
+  .os-sheet { max-width: 36rem; }
+  .os-card { max-height: 92svh; overflow-y: auto; border-radius: 2rem 2rem 0 0; border-top: 1px solid rgb(255 115 8 / .3); background: var(--color-coal-2); padding: 18px 20px max(20px, env(safe-area-inset-bottom)); }
+  .os-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .os-kick { font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--color-fire); }
+  .os-title { font-size: 48px; margin-top: 4px; }
+  .os-x { width: 44px; height: 44px; border-radius: 50%; background: rgb(255 243 228 / .1); font-size: 26px; line-height: 1; }
+  .os-list { margin-top: 18px; display: grid; gap: 8px; }
+  .os-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgb(255 243 228 / .05); }
+  .os-row .nm { flex: 1; font-weight: 800; text-transform: uppercase; font-stretch: 75%; font-variation-settings: 'wdth' 75; font-size: 17px; line-height: 1.1; }
+  .os-row .nm small { display: block; font-weight: 600; text-transform: none; font-stretch: 100%; font-variation-settings: 'wdth' 100; font-size: 12px; color: var(--color-ash); margin-top: 2px; }
+  .os-row .pr { font-size: 13px; color: var(--color-ash); }
+  .step { display: flex; align-items: center; gap: 4px; }
+  .step button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgb(255 243 228 / .2); font-weight: 900; }
+  .step b { min-width: 22px; text-align: center; }
+  .os-total { margin-top: 10px; font-size: 14px; color: var(--color-ash); }
+  .os-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .os-copy { flex: 1; min-height: 50px; border-radius: 999px; background: var(--color-cream); color: var(--color-coal); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+  .os-clear { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 1px solid rgb(255 243 228 / .2); font-weight: 800; text-transform: uppercase; }
+  .os-note { margin-top: 14px; font-size: 13px; color: var(--color-ash); }
+  .os-apps { display: grid; gap: 8px; margin-top: 10px; }
+  .os-app { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 18px; border-radius: 16px; background: var(--color-fire); color: var(--color-coal); font-weight: 900; text-transform: uppercase; }
+  .os-app.off { background: none; border: 1px solid rgb(255 243 228 / .15); color: rgb(255 243 228 / .75); }
+  .os-app small { font-size: 10px; letter-spacing: .15em; color: var(--color-fire); background: rgb(255 115 8 / .12); padding: 4px 8px; border-radius: 999px; }
+</style>
+
+<script>
+  type Line = { key: string; name: string; opt: string; img: string; price: number | null; cat: string; qty: number };
+  const KEY = 'sg-order-set';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const trays = [...document.querySelectorAll<HTMLButtonElement>('[data-tray]')];
+  const sheet = document.querySelector<HTMLElement>('[data-sheet]')!;
+  const list = sheet.querySelector<HTMLElement>('[data-list]')!;
+  const total = sheet.querySelector<HTMLElement>('[data-total]')!;
+  let lines: Line[] = [];
+  try { lines = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch {} };
+
+  // Branded plate for dishes without a photo yet
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const plate = (label: string) => {
+    const w = label.toUpperCase().split(' ').slice(0, 2).join(' ');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#f3e9da"/><circle cx="100" cy="100" r="78" fill="#fffaf2" stroke="#e2d4bf" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="#ff7308"/><text x="100" y="${w.includes(' ') ? 96 : 110}" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-size="26" fill="#0f0d0c">${esc(w.split(' ')[0])}</text>${w.includes(' ') ? `<text x="100" y="124" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-size="22" fill="#0f0d0c">${esc(w.split(' ')[1])}</text>` : ''}</svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+  const imgOf = (l: Pick<Line, 'img' | 'cat'>) => l.img || plate(l.cat);
+
+  // Places on the table, in the order dishes arrive (percent of table size)
+  const SLOTS = [[50, 50], [27, 34], [73, 34], [26, 68], [74, 68], [50, 22], [50, 79], [14, 51], [86, 51], [36, 15], [64, 85], [64, 15]];
+  const tables = () => [...document.querySelectorAll<HTMLElement>('[data-table]')];
+
+  function renderTable(t: HTMLElement, animate: false | 'all' | string) {
+    t.querySelectorAll('.dish').forEach((d) => d.remove());
+    t.querySelector<HTMLElement>('.table-empty')!.hidden = lines.length > 0;
+    lines.forEach((l, i) => {
+      const [x, y] = SLOTS[i % SLOTS.length];
+      const d = document.createElement('div');
+      d.className = 'dish';
+      d.style.left = x + '%'; d.style.top = y + '%'; d.style.zIndex = String(10 + i);
+      const r = ((i * 47) % 30) - 15;
+      d.style.rotate = r + 'deg';
+      d.innerHTML = `<img src="${imgOf(l)}" alt="">${l.qty > 1 ? `<span class="q">×${l.qty}</span>` : ''}`;
+      t.appendChild(d);
+      if (!reduce && (animate === 'all' || animate === l.key)) {
+        d.animate([
+          { transform: 'translate(-50%,-50%) translateY(-260%) scale(1.25)', opacity: 0 },
+          { opacity: 1, offset: 0.3 },
+          { transform: 'translate(-50%,-50%) translateY(6%) scale(1.04,.94)', offset: 0.7 },
+          { transform: 'translate(-50%,-50%) translateY(-3%) scale(.98,1.02)', offset: 0.86 },
+          { transform: 'translate(-50%,-50%)' },
+        ], { duration: 720, delay: animate === 'all' ? i * 110 : 0, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
+      }
+    });
+  }
+  const fmt = (p: number) => `Rs ${p.toLocaleString('en-LK')}`;
+  function renderList() {
+    list.innerHTML = lines.map((l) => `<li class="os-row" data-k="${esc(l.key)}">
+      <span class="nm">${esc(l.name)}${l.opt ? `<small>${esc(l.opt)}</small>` : ''}</span>
+      ${l.price !== null ? `<span class="pr">${fmt(l.price * l.qty)}</span>` : ''}
+      <span class="step"><button type="button" data-dec aria-label="One less ${esc(l.name)}">−</button><b>${l.qty}</b><button type="button" data-inc aria-label="One more ${esc(l.name)}">+</button></span></li>`).join('');
+    const n = lines.reduce((a, l) => a + l.qty, 0);
+    const priced = lines.every((l) => l.price !== null);
+    total.textContent = !n ? '' : priced ? `Estimated total: ${fmt(lines.reduce((a, l) => a + (l.price ?? 0) * l.qty, 0))} (final price in the app)` : 'Prices go live at launch.';
+    trays.forEach((t) => {
+      t.hidden = n === 0;
+      t.querySelector('[data-count]')!.textContent = String(n);
+      t.setAttribute('aria-label', `Your order set, ${n} item${n === 1 ? '' : 's'}`);
+    });
+  }
+  function renderAll(animate: false | 'all' | string = false) { tables().forEach((t) => renderTable(t, t.closest('[data-sheet]') ? false : animate)); renderList(); }
+
+  // Where the dish should fly to: the desktop table if it's on screen, otherwise the tray button
+  function target(): DOMRect {
+    const panel = document.querySelector<HTMLElement>('[data-panel] [data-table]');
+    if (panel) { const r = panel.getBoundingClientRect(); if (r.width && r.top < innerHeight - 80 && r.bottom > 80) return r; }
+    trays.forEach((t) => (t.hidden = false));
+    const vis = trays.map((t) => t.getBoundingClientRect()).find((r) => r.width > 0);
+    return vis ?? new DOMRect(innerWidth / 2, innerHeight - 60, 0, 0);
+  }
+  function fly(from: DOMRect, src: string, done: () => void) {
+    if (reduce) return done();
+    const to = target();
+    const el = document.createElement('div'); el.className = 'flyer'; el.innerHTML = `<img src="${src}" alt="">`;
+    document.body.appendChild(el);
+    const sx = from.left + from.width / 2 - 55, sy = from.top + from.height / 2 - 55;
+    const ex = to.left + to.width / 2 - 55, ey = to.top + to.height / 2 - 55;
+    const peak = Math.min(sy, ey) - 140;
+    el.animate([
+      { transform: `translate(${sx}px,${sy}px) scale(.4) rotate(0deg)`, opacity: 0 },
+      { transform: `translate(${sx + (ex - sx) * 0.15}px,${sy - 60}px) scale(1) rotate(-12deg)`, opacity: 1, offset: 0.2 },
+      { transform: `translate(${sx + (ex - sx) * 0.55}px,${peak}px) scale(.95) rotate(8deg)`, offset: 0.55 },
+      { transform: `translate(${ex}px,${ey}px) scale(.55) rotate(0deg)`, opacity: 1 },
+    ], { duration: 760, easing: 'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => { el.remove(); done(); };
+  }
+  function bump() { if (!reduce) trays.forEach((tray) => tray.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.85)' }, { transform: 'scale(.95,1.05)' }, { transform: 'scale(1)' }], { duration: 420 })); }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const opt = t.closest<HTMLElement>('[data-opt]');
+    if (opt) { opt.closest('ul')!.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(b === opt))); return; }
+    const add = t.closest<HTMLElement>('[data-add]');
+    if (!add) return;
+    const row = add.closest<HTMLElement>('[data-dish]')!;
+    const name = row.dataset.dish!, cat = row.dataset.cat!, img = row.dataset.img!;
+    const price = row.dataset.price ? +row.dataset.price : null;
+    const opt2 = row.querySelector<HTMLElement>('[data-opt][aria-pressed="true"]')?.dataset.opt ?? '';
+    const key = name + '|' + opt2;
+    fly(add.getBoundingClientRect(), imgOf({ img, cat }), () => {
+      const ex = lines.find((l) => l.key === key);
+      if (ex) ex.qty++; else lines.push({ key, name, opt: opt2, img, price, cat, qty: 1 });
+      save(); renderAll(key); bump();
+    });
+  });
+  list.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement, row = t.closest<HTMLElement>('[data-k]');
+    if (!row) return;
+    const l = lines.find((x) => x.key === row.dataset.k);
+    if (!l) return;
+    if (t.closest('[data-inc]')) l.qty++;
+    if (t.closest('[data-dec]')) l.qty--;
+    lines = lines.filter((x) => x.qty > 0);
+    save(); renderAll(); tables().filter((x) => x.closest('[data-sheet]')).forEach((x) => renderTable(x, false));
+  });
+  sheet.querySelector('[data-clear]')!.addEventListener('click', () => { lines = []; save(); renderAll(); });
+  sheet.querySelector('[data-copy]')!.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    const txt = 'Street Grill order:\n' + lines.map((l) => `${l.qty} × ${l.name}${l.opt ? ` (${l.opt})` : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => (b.textContent = 'Copy list'), 1600);
+  });
+  // When the sheet opens, the dishes fall onto the table one by one
+  sheet.addEventListener('toggle', (e: any) => { if (e.newState === 'open') renderTable(sheet.querySelector('[data-table]')!, 'all'); });
+  renderAll();
+</script>

@@ -1,0 +1,188 @@
+---
+// Opening section: a shawarma is built frame by frame as the visitor scrolls.
+// Frames live in public/build/008.webp … 095.webp (from the 8-second build video).
+// Only the first frame loads with the page; the rest stream in after, coarse to fine.
+import { site } from '../data/site';
+import OpenStatus from './OpenStatus.astro';
+
+const FIRST = 8;
+const LAST = 95;
+const steps = [
+  { at: 0, n: 'Step 1', t: 'Fresh bread,<br>every time.', p: 'Soft, warm flatbread, the start of every Street Grill wrap.' },
+  { at: 0.12, n: 'Step 2', t: 'Straight off<br>the grill.', p: 'Marinated chicken, grilled till it’s charred at the edges and juicy inside.' },
+  { at: 0.32, n: 'Step 3', t: 'Crunch &amp;<br>colour.', p: 'Lettuce, tomato, pickles, pink turnip, onion and a few fries.' },
+  { at: 0.58, n: 'Step 4', t: 'Garlic. Chilli.<br>Your call.', p: 'Creamy garlic sauce and a ribbon of red chilli.' },
+  { at: 0.7, n: 'Step 5', t: 'Folded<br>tight.', p: 'Rolled up so every bite has a bit of everything.' },
+  {
+    at: 0.86,
+    n: site.launched ? 'Ready' : 'Coming soon',
+    t: 'Wrapped hot.<br>Order yours.',
+    p: site.launched ? 'Delivered around Horana and Munagama.' : 'Halal street grill in Munagama, Horana. Delivery opens soon.',
+    cta: true,
+  },
+];
+const pad = (i: number) => String(i).padStart(3, '0');
+---
+
+<section id="top" class="story" aria-label="How we build your shawarma" data-first={FIRST} data-last={LAST}>
+  <div class="pin">
+    <div class="frame" data-frame>
+      <img
+        src={`/build/${pad(FIRST)}.webp`}
+        alt="A Street Grill shawarma being built: flatbread, grilled chicken, fresh vegetables, garlic and chilli sauce, folded into a paper wrap"
+        width="720"
+        height="1280"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <canvas width="720" height="1280" aria-hidden="true" data-cv></canvas>
+    </div>
+    <div class="fade" aria-hidden="true"></div>
+    <div class="bar" aria-hidden="true"><i data-bar></i></div>
+    <p class="hint" data-hint aria-hidden="true">Scroll to build<b>↓</b></p>
+    <div class="caps">
+      {
+        steps.map((s, i) => (
+          <div class="cap" data-cap data-at={s.at}>
+            <p class="n">{s.n}</p>
+            {i === 0 ? <h1 class="display" set:html={s.t} /> : <h2 class="display" set:html={s.t} />}
+            <p class="p">{s.p}</p>
+            {s.cta && (
+              <div class="cta">
+                <button popovertarget="order-sheet" class="go">Order now</button>
+                <a href="#menu" class="ghost">See the menu</a>
+                {site.launched && <OpenStatus hours={site.hours.restaurant} class="status" />}
+              </div>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .story { position: relative; height: 520vh; }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #252626; }
+  .frame { position: absolute; inset: 0; display: grid; place-items: center; }
+  .frame img, .frame canvas { grid-area: 1/1; height: 100svh; width: calc(100svh * 9 / 16); max-width: none; display: block; }
+  @media (max-aspect-ratio: 9/16) { .frame img, .frame canvas { width: 100vw; height: calc(100vw * 16 / 9); } }
+  @media (min-aspect-ratio: 9/16) {
+    .frame img, .frame canvas {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
+  }
+  .frame canvas { opacity: 0; }
+  .frame.ready canvas { opacity: 1; }
+  .frame.ready img { visibility: hidden; }
+  .fade { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 75% at 50% 50%, transparent 45%, rgb(15 13 12 / .92) 100%),
+      linear-gradient(var(--color-coal), transparent 14%, transparent 86%, var(--color-coal)); }
+  @media (max-width: 899px) { .fade { background: linear-gradient(var(--color-coal) 2%, transparent 30%, transparent 66%, rgb(15 13 12 / .9)); } }
+
+  .caps { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .cap { position: absolute; left: 22px; right: 22px; bottom: calc(96px + env(safe-area-inset-bottom)); opacity: 0; transform: translateY(24px);
+    transition: opacity .45s, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .cap.on { opacity: 1; transform: none; pointer-events: auto; }
+  .cap .n { font-size: 12px; font-weight: 800; letter-spacing: .22em; color: var(--color-fire); text-transform: uppercase; }
+  .cap :is(h1, h2) { font-size: clamp(48px, 14vw, 120px); margin-top: 6px; }
+  .cap .p { margin-top: 10px; max-width: 34ch; color: var(--color-ash); font-size: 15px; line-height: 1.5; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+  .go { background: var(--color-fire); color: var(--color-coal); border-radius: 999px; padding: 16px 26px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 10px 40px -8px rgb(255 115 8 / .7); }
+  .ghost { border: 1px solid rgb(255 243 228 / .25); border-radius: 999px; padding: 15px 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .status { width: 100%; font-size: 14px; font-weight: 700; color: var(--color-cream); }
+  @media (min-width: 768px) { .cap { bottom: 40px; } }
+  @media (min-width: 900px) {
+    .cap { left: 6vw; right: auto; width: 38vw; top: 50%; bottom: auto; transform: translateY(calc(-50% + 24px)); }
+    .cap.on { transform: translateY(-50%); }
+  }
+  .bar { position: absolute; z-index: 6; left: 22px; right: 22px; top: 76px; height: 3px; background: rgb(255 243 228 / .15); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--color-fire); transform-origin: left; transform: scaleX(0); }
+  @media (min-width: 900px) { .bar { left: auto; right: 5vw; top: 50%; width: 3px; height: 40vh; transform: translateY(-50%); } .bar i { transform-origin: top; transform: scaleY(0); } }
+  .hint { position: absolute; z-index: 6; left: 50%; top: 42%; transform: translateX(-50%); font-size: 12px; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; text-align: center; transition: opacity .4s; }
+  .hint b { display: block; font-size: 22px; margin-top: 6px; }
+  @media (prefers-reduced-motion: no-preference) { .hint b { animation: nudge 1.6s ease-in-out infinite; } }
+  @keyframes nudge { 50% { transform: translateY(8px); } }
+
+  /* No motion: show the finished wrap and every step as plain text */
+  @media (prefers-reduced-motion: reduce) {
+    .story { height: auto; }
+    .pin { position: relative; height: auto; min-height: 100svh; padding: 100px 0 40px; }
+    .frame { position: relative; height: 70svh; }
+    .frame img, .frame canvas { height: 70svh; width: calc(70svh * 9 / 16); }
+    .caps, .cap { position: relative; inset: auto; transform: none !important; opacity: 1; width: auto; }
+    .caps { display: grid; gap: 28px; padding: 24px 22px; pointer-events: auto; }
+    .hint, .bar { display: none; }
+  }
+</style>
+
+<script>
+  const story = document.querySelector<HTMLElement>('.story')!;
+  const FIRST = +story.dataset.first!, LAST = +story.dataset.last!;
+  const frame = story.querySelector<HTMLElement>('[data-frame]')!;
+  const cv = story.querySelector<HTMLCanvasElement>('[data-cv]')!;
+  const cx = cv.getContext('2d')!;
+  const bar = story.querySelector<HTMLElement>('[data-bar]')!;
+  const hint = story.querySelector<HTMLElement>('[data-hint]')!;
+  const caps = [...story.querySelectorAll<HTMLElement>('[data-cap]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desk = () => innerWidth >= 900;
+  const pad = (i: number) => String(i).padStart(3, '0');
+  const imgs: (HTMLImageElement | undefined)[] = [];
+
+  const get = (i: number) =>
+    new Promise<void>((res) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => { imgs[i] = im; res(); };
+      im.onerror = () => res();
+      im.src = `/build/${pad(i)}.webp`;
+    });
+  const nearest = (i: number) => {
+    for (let d = 0; d <= LAST - FIRST; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; }
+  };
+  let target = FIRST, cur = FIRST, last = -1;
+  const draw = (force = false) => {
+    const i = Math.round(cur), im = nearest(i);
+    if (!im || (i === last && !force)) return;
+    last = i;
+    cx.drawImage(im, 0, 0, cv.width, cv.height);
+    frame.classList.add('ready');
+  };
+  const progress = () => {
+    const r = story.getBoundingClientRect(), h = story.offsetHeight - innerHeight;
+    return Math.min(1, Math.max(0, -r.top / h));
+  };
+  const onScroll = () => {
+    const p = progress();
+    target = FIRST + p * (LAST - FIRST);
+    let a = 0;
+    caps.forEach((c, i) => { if (p >= +c.dataset.at!) a = i; });
+    caps.forEach((c, i) => c.classList.toggle('on', i === a));
+    bar.style.transform = desk() ? `scaleY(${p})` : `scaleX(${p})`;
+    hint.style.opacity = p > 0.02 ? '0' : '1';
+  };
+  const tick = () => {
+    cur += (target - cur) * 0.22;
+    if (Math.abs(target - cur) < 0.05) cur = target;
+    draw();
+    requestAnimationFrame(tick);
+  };
+  async function preload() {
+    const order: number[] = [];
+    for (const step of [8, 4, 2, 1]) for (let i = FIRST; i <= LAST; i += step) if (!order.includes(i)) order.push(i);
+    for (let k = 0; k < order.length; k += 6) { await Promise.all(order.slice(k, k + 6).map(get)); draw(true); }
+  }
+
+  if (reduce) {
+    get(LAST).then(() => { cur = LAST; draw(true); });
+  } else {
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+    const start = () => preload();
+    'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 200);
+    requestAnimationFrame(tick);
+  }
+</script>

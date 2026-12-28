@@ -96,7 +96,7 @@ A complete one-page site, built and tested. Not deployed yet.
 
 **Stack**
 - Astro **7.4** (static output), Tailwind CSS **4.3** via `@tailwindcss/vite`, `@astrojs/sitemap`, `@fontsource-variable/archivo`
-- **No client JS framework.** The only JS is a ~0.4 KB script that loads the Google Map iframe when the map is tapped.
+- **No client JS framework.** Small vanilla scripts only: the scroll build (canvas frames), the meat switcher, the order set, and the tap-to-load map.
 - Motion is **CSS only**: entrance keyframes, scroll-driven reveals (`animation-timeline: view()` inside `@supports`), the native `popover` order sheet with `@starting-style`, an ember particle effect, a spinning halal badge, a marquee strip and steaming-cup steam. Everything is disabled under `prefers-reduced-motion`.
 - GSAP and Lenis were researched but **intentionally not used**, because CSS covered everything. Only add them for a clearly needed signature moment, and lazy-load them.
 
@@ -108,9 +108,14 @@ src/
   layouts/Base.astro  ← <head>, SEO meta, OG, Restaurant + Menu JSON-LD, font preload
   components/
     Header.astro      ← fixed header, logo, nav, Order button
-    Hero.astro        ← "SHAWARMA / OFF THE FIRE." hero, wrap mark, embers, halal badge
+    ScrollBuild.astro ← HERO (#top). Scroll-scrubbed shawarma build: 88 frames in public/build/008–095.webp
+                        drawn to a canvas, 6 captions, last one = Order CTA. Reduced motion → still image.
+    MeatSwitcher.astro← #signature. Coffee-ad style: giant outlined meat word, wrap, floating ingredients,
+                        colour wave wipe, swipe/arrows/dots. Meats + colours are in its frontmatter.
+    GrillBand.astro   ← "Off the grill." full-bleed photo band (public/img/grill*.webp, AI image, swap for a real one)
+    OrderSet.astro    ← "Set your own table" ORDER SET (see below)
+    Hero.astro / Signature.astro ← old versions, no longer used on the page (kept for reference)
     Marquee.astro     ← rotated orange scrolling strip of menu words
-    Signature.astro   ← "Four meats. One fire." 4 shawarma cards
     MenuList.astro    ← reusable menu renderer (dark/light tone)
     Sections.astro    ← The Menu (sticky category chips) + Tea Time + Why (Halal/Fresh/Hot)
     FindUs.astro      ← address, hours, call/directions, tap-to-load map + footer
@@ -124,13 +129,14 @@ BUILD-BRIEF.md, README.md
 
 **How content works**
 - `site.launched` (in `site.ts`): `false` = pre-launch copy ("Coming soon"). Set `true` on launch day to show "Now delivering" and the live Open now/Closed badges (Sri Lanka time, `src/data/hours.ts` + `OpenStatus.astro`).
-- Signature cards: set `image` in `signature` (`menu.ts`) to switch a card to photo mode.
+- **Order set** (`OrderSet.astro`): every menu row has a `+` button. The dish image flies off the button and falls/bounces onto a round table (sticky panel beside the menu on desktop; tray button in the mobile action bar opens a sheet where the dishes drop in one by one). Qty +/−, Clear, Copy list, saved in localStorage. **It is a planner, not a cart:** no checkout, no payment, no WhatsApp. It ends with the delivery app links ("Coming soon" until `site.order` URLs are set).
+- Dish images for the order set: `dishImg` in `menu.ts` (name → `/img/*.webp`, top-down, transparent). Dishes without one get a branded orange plate with the category name. Add real photos there.
 - `halalCert` and `geo` in `site.ts`: fill when known (footer text / JSON-LD).
 - `price: null` → shows "Price soon". Set a number (LKR) → shows `Rs 1,450` and is automatically added to the JSON-LD.
 - Empty `url` in `site.order` → shows "Coming soon" in the order sheet.
 - Empty social links are hidden automatically.
 
-**Verified results** (Lighthouse mobile): Performance **97**, Accessibility **100**, Best Practices **100**, SEO **100**. CLS 0, LCP ~2.3s, ~17 KB gzipped HTML.
+**Verified results** (Lighthouse mobile, 28 Dec 2026 after the scroll build, meat switcher and order set): Performance **98–100**, Accessibility **100**, Best Practices **100**, SEO **100**. LCP ~1.1s, TBT ~80ms, CLS 0. Frames load coarse-to-fine after the poster, so they don't block LCP.
 Checked on mobile (390px) and desktop (1440px) screenshots.
 
 **Preview** (single-file preview, map won't load there): https://claude.ai/artifact/Ao9tq4CxW9q7yEtwfEQNGf

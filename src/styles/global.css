@@ -178,3 +178,11 @@ section[id], [id].anchor { scroll-margin-top: 5rem; }
   0%, 100% { transform: translateY(0); opacity: .2; }
   50% { transform: translateY(-6px); opacity: .7; }
 }
+
+/* ---------- Order set: add buttons on menu rows ---------- */
+.add-btn { flex-shrink: 0; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 8px; border-radius: 999px; background: var(--color-fire); color: var(--color-coal); box-shadow: 0 6px 18px -6px rgb(255 115 8 / .7); transition: transform .15s; }
+.add-btn svg { width: 20px; height: 20px; }
+.add-btn:active { transform: scale(.9); }
+.add-btn.add-light { background: var(--color-bark); color: var(--color-chai); box-shadow: none; }
+.opt[aria-pressed='true'] { background: var(--color-fire); border-color: var(--color-fire); color: var(--color-coal); }
+main { overflow-x: clip; }

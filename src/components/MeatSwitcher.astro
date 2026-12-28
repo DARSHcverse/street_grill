@@ -1,0 +1,188 @@
+---
+// "Pick your meat": one big wrap in front of a giant word, ingredients drifting around it.
+// Swipe, arrows or dots switch meats; the colour sweeps across in a wave.
+// Images: public/img/*.webp. Swap a meat's `img` for a real photo of that wrap when available.
+const meats = [
+  { k: 'Chicken', name: 'Chicken', bg: '#ff7308', acc: '#0f0d0c', img: '/img/wrap-chicken.webp', desc: 'Our signature. Grilled chicken with garlic sauce, pickles and fresh veg. Classic, Spicy or Sri Lankan.' },
+  { k: 'Beef', name: 'Beef', bg: '#5a2a17', acc: '#ff7308', img: '/img/wrap-beef.webp', desc: 'Grilled beef, charred at the edges, wrapped hot with fresh veg and sauce.' },
+  { k: 'Lamb', name: 'Lamb / Mutton', bg: '#8f1d24', acc: '#ff7308', img: '/img/wrap-beef.webp', desc: 'Rich and spiced, with onion, parsley and tomato.' },
+  { k: 'Fish', name: 'Fish', bg: '#0f6e78', acc: '#ff7308', img: '/img/wrap-chicken.webp', desc: 'The lighter wrap: grilled fish with lettuce, pickles and garlic sauce.' },
+];
+// floating pieces: [image, size (vw), left %, top %, depth]
+const parts: [string, number, number, number, string][] = [
+  ['tomato', 15, 5, 16, 'far'], ['pickles', 17, 74, 12, 'far'], ['lettuce', 21, -5, 54, 'near front'],
+  ['onion', 17, 80, 46, 'mid'], ['fries', 19, 68, 60, 'near front'], ['chilli', 13, 3, 38, 'mid'],
+  ['garlic', 12, 84, 28, 'mid front'], ['tomato', 10, 40, 8, 'far'],
+];
+const m0 = meats[0];
+---
+
+<section id="signature" class="ms" style={`--bg:${m0.bg};--acc:${m0.acc}`} aria-roledescription="carousel" aria-label="Signature shawarma" data-meats={JSON.stringify(meats)}>
+  <canvas class="wipe" aria-hidden="true" data-wipe></canvas>
+  <p class="kick-top">Pick your meat</p>
+  <div class="word" aria-hidden="true" data-word><span data-w>{m0.k}</span><span class="fill" data-wf>{m0.k}</span></div>
+  <div aria-hidden="true">
+    {parts.map(([img, s, l, t, cls], i) => (
+      <div class={`p ${cls}`} style={`--s:min(${s}vw,${s * 9}px);left:${l}%;top:${t}%`} data-p>
+        <div class="drift" style={`--d:${6 + (i % 4)}s;--dx:${(i % 2 ? 1 : -1) * (8 + i * 2)}px;--dy:${-10 - i * 2}px;--dr:${(i % 2 ? 1 : -1) * (8 + i * 3)}deg`}>
+          <img src={`/img/${img}.webp`} alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="stage" data-stage><div class="wrap bob" data-wrap><img src={m0.img} alt={`${m0.name} shawarma wrap`} loading="lazy" decoding="async" width="640" height="551" /></div></div>
+
+  <div class="info">
+    <div class="row">
+      <div aria-live="polite">
+        <p class="kick">Signature shawarma</p>
+        <h2 class="display name" data-name>{m0.name}</h2>
+        <p class="desc" data-desc>{m0.desc}</p>
+      </div>
+      <button class="order" popovertarget="order-sheet">Order this</button>
+    </div>
+    <div class="switch">
+      <div class="dots" data-dots>
+        {meats.map((m, i) => <button type="button" class="dot" aria-label={m.name} aria-current={i === 0 ? 'true' : 'false'} data-i={i} />)}
+      </div>
+      <div class="arrows">
+        <button type="button" class="arrow" aria-label="Previous meat" data-prev>←</button>
+        <button type="button" class="arrow" aria-label="Next meat" data-next>→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ms { position: relative; height: 100svh; min-height: 640px; overflow: hidden; background: var(--bg); color: var(--color-cream); touch-action: pan-y; user-select: none; }
+  .ms::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(90% 60% at 50% 55%, transparent 30%, rgb(0 0 0 / .35)); }
+  .wipe { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .kick-top { position: absolute; z-index: 10; top: 88px; left: 22px; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--acc); }
+  .word { position: absolute; z-index: 2; left: 50%; top: 27%; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 900; font-stretch: 62%; font-variation-settings: 'wdth' 62; text-transform: uppercase; line-height: .8; font-size: 30vw; color: transparent; -webkit-text-stroke: 2px rgb(255 243 228 / .9); pointer-events: none; }
+  .word .fill { position: absolute; inset: 0; color: var(--color-cream); -webkit-text-stroke: 0; clip-path: inset(55% 0 0 0); }
+  .stage { position: absolute; z-index: 5; left: 50%; top: 48%; width: min(86vw, 520px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+  .wrap { position: absolute; inset: 0; display: grid; place-items: center; }
+  .wrap img { width: 100%; height: auto; filter: drop-shadow(0 40px 40px rgb(0 0 0 / .45)); }
+  .p { position: absolute; z-index: 4; width: var(--s); pointer-events: none; }
+  .p.front { z-index: 7; }
+  .p img { width: 100%; height: auto; filter: drop-shadow(0 12px 12px rgb(0 0 0 / .35)); }
+  .p.far img { filter: blur(2px) drop-shadow(0 8px 8px rgb(0 0 0 / .3)); opacity: .85; }
+  .p.near img { filter: blur(1.5px) drop-shadow(0 20px 20px rgb(0 0 0 / .35)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bob { animation: bob 5s ease-in-out infinite; }
+    .drift { animation: drift var(--d, 7s) ease-in-out infinite alternate; }
+  }
+  @keyframes bob { 50% { transform: translateY(-3%) rotate(1.5deg); } }
+  @keyframes drift { to { transform: translate(var(--dx, 10px), var(--dy, -14px)) rotate(var(--dr, 12deg)); } }
+  .info { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; padding: 0 22px calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .kick { font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; opacity: .85; }
+  .name { font-size: 44px; margin-top: 4px; line-height: .9; }
+  .desc { font-size: 14px; line-height: 1.45; max-width: 32ch; opacity: .92; margin-top: 6px; }
+  .order { background: var(--color-coal); color: var(--color-cream); min-height: 56px; padding: 0 24px; border-radius: 999px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 14px 30px -10px rgb(0 0 0 / .6); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dots { display: flex; gap: 14px; }
+  .dot { position: relative; height: 10px; width: 10px; border-radius: 9px; background: rgb(255 243 228 / .4); transition: width .3s, background .3s; }
+  .dot::before { content: ''; position: absolute; inset: -12px -6px; }
+  .dot[aria-current='true'] { width: 34px; background: var(--color-cream); }
+  .arrows { display: flex; gap: 8px; }
+  .arrow { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgb(255 243 228 / .6); display: grid; place-items: center; font-size: 20px; font-weight: 900; }
+  @media (max-width: 899px) {
+    .stage { top: 40%; width: min(74vw, 440px); }
+    .row { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .desc { max-width: 40ch; }
+    .order { min-height: 50px; }
+  }
+  @media (min-width: 768px) { .info { padding-bottom: 36px; } }
+  @media (min-width: 900px) {
+    .word { top: 38%; } .stage { top: 56%; width: min(38vw, 560px); }
+    .info { padding: 0 4vw 36px; } .name { font-size: 72px; } .desc { font-size: 15px; }
+    .kick-top { left: 4vw; top: 108px; }
+  }
+</style>
+
+<script>
+  type Meat = { k: string; name: string; bg: string; acc: string; img: string; desc: string };
+  const sec = document.querySelector<HTMLElement>('.ms')!;
+  const meats: Meat[] = JSON.parse(sec.dataset.meats!);
+  const $ = <T extends Element = HTMLElement>(s: string) => sec.querySelector<T>(s)!;
+  const word = $('[data-word]'), wrap = $('[data-wrap]'), wrapImg = wrap.querySelector('img')!;
+  const parts = [...sec.querySelectorAll<HTMLElement>('[data-p]')];
+  const dots = [...sec.querySelectorAll<HTMLElement>('.dot')];
+  const cv = $<HTMLCanvasElement>('[data-wipe]'), cx = cv.getContext('2d')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, busy = false;
+
+  // preload the other wraps after the section is near
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { meats.forEach((m) => { const i = new Image(); i.src = m.img; }); o.disconnect(); } }, { rootMargin: '400px' }).observe(sec);
+
+  function fit() {
+    word.style.fontSize = '100px';
+    const r = word.getBoundingClientRect().width;
+    const t = innerWidth * (innerWidth < 900 ? 0.96 : 0.86);
+    word.style.fontSize = Math.min((100 * t) / r, innerHeight * 0.34) + 'px';
+  }
+  function paint(i: number) {
+    const m = meats[i];
+    sec.style.setProperty('--bg', m.bg); sec.style.setProperty('--acc', m.acc);
+    $('[data-w]').textContent = m.k; $('[data-wf]').textContent = m.k;
+    $('[data-name]').textContent = m.name; $('[data-desc]').textContent = m.desc;
+    wrapImg.src = m.img; wrapImg.alt = `${m.name} shawarma wrap`;
+    dots.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
+    fit();
+  }
+  function wipe(color: string, dir: number) {
+    return new Promise<void>((res) => {
+      const W = (cv.width = sec.clientWidth * devicePixelRatio), H = (cv.height = sec.clientHeight * devicePixelRatio);
+      const t0 = performance.now(), dur = 750;
+      const f = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        cx.clearRect(0, 0, W, H); cx.fillStyle = color; cx.beginPath();
+        const edge = dir > 0 ? W * (1 - e * 1.25) : W * e * 1.25 - W * 0.25;
+        cx.moveTo(dir > 0 ? W : 0, 0);
+        for (let y = 0; y <= H; y += H / 24) {
+          const wave = Math.sin((y / H) * 7 + p * 9) * W * 0.06 * (1 - p) + Math.sin((y / H) * 3) * W * 0.03;
+          cx.lineTo((dir > 0 ? edge : edge + W * 0.25) + wave, y);
+        }
+        cx.lineTo(dir > 0 ? W : 0, H); cx.closePath(); cx.fill();
+        p < 1 ? requestAnimationFrame(f) : res();
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  async function go(n: number, dir: number) {
+    if (busy || n === cur) return;
+    busy = true;
+    if (reduce) { paint(n); cur = n; busy = false; return; }
+    wrap.classList.remove('bob');
+    const out = wrap.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 60}%) rotate(${-dir * 25}deg) scale(.8)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' });
+    word.animate([{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: `translate(${-50 - dir * 20}%,-50%)` }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+    parts.forEach((p, i) => p.animate([{ transform: 'none' }, { transform: `translate(${-dir * (40 + i * 12)}px,${(i % 2 ? -1 : 1) * 30}px) rotate(${-dir * 40}deg) scale(.7)`, opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }));
+    await wipe(meats[n].bg, dir);
+    paint(n); cx.clearRect(0, 0, cv.width, cv.height); cur = n;
+    out.cancel();
+    wrap.animate([{ transform: `translateY(-40%) rotate(${dir * 18}deg) scale(1.15)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'translateY(4%) rotate(-2deg) scale(.97,1.03)', offset: 0.7 }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => wrap.classList.add('bob');
+    word.getAnimations().forEach((a) => a.cancel());
+    word.animate([{ opacity: 0, transform: `translate(${-50 + dir * 20}%,-50%)` }, { opacity: 1, transform: 'translate(-50%,-50%)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    parts.forEach((p, i) => { p.getAnimations().forEach((a) => a.cancel()); p.animate([{ transform: `translate(${dir * (60 + i * 14)}px,${(i % 2 ? 1 : -1) * 40}px) rotate(${dir * 50}deg) scale(.6)`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none' }], { duration: 900 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    setTimeout(() => (busy = false), 500);
+  }
+  const next = () => go((cur + 1) % meats.length, 1), prev = () => go((cur + meats.length - 1) % meats.length, -1);
+  $('[data-next]').addEventListener('click', next);
+  $('[data-prev]').addEventListener('click', prev);
+  $('[data-dots]').addEventListener('click', (e) => { const d = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (d) { const n = +d.dataset.i!; go(n, n > cur ? 1 : -1); } });
+  sec.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); });
+  let sx: number | null = null;
+  sec.addEventListener('pointerdown', (e) => (sx = e.clientX));
+  sec.addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); });
+  if (!reduce && matchMedia('(hover:hover)').matches) {
+    sec.addEventListener('pointermove', (e) => {
+      const r = sec.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      parts.forEach((p) => { const k = p.classList.contains('near') ? 28 : p.classList.contains('far') ? 8 : 16; p.style.translate = `${-x * k}px ${-y * k}px`; });
+      $('[data-stage]').style.translate = `${x * -10}px ${y * -10}px`;
+    });
+  }
+  addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
+  fit();
+</script>

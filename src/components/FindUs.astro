@@ -66,7 +66,7 @@ const year = new Date().getFullYear();
 
 <footer class="border-t border-cream/10 pt-14 pb-32 md:pb-14">
   <div class="mx-auto flex max-w-7xl flex-col gap-8 px-5 md:flex-row md:items-center md:justify-between md:px-8">
-    <Image src={logo} alt="Street Grill" width={160} height={80} class="h-14 w-auto" />
+    <Image src={logo} alt="Street Grill" width={240} class="h-14 w-auto self-start md:self-auto" />
     {socials.length > 0 && (
       <ul class="flex flex-wrap gap-3">
         {socials.map((s) => (
@@ -76,7 +76,7 @@ const year = new Date().getFullYear();
               target="_blank"
               rel="noopener"
               class="flex min-h-11 items-center gap-2.5 rounded-full border border-cream/20 py-2 pr-5 pl-3 text-sm font-bold transition hover:border-fire hover:text-fire"
-              aria-label={`Street Grill on ${s.label} (${s.handle})`}
+              aria-label={`${s.handle}: Street Grill on ${s.label}`}
             >
               <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true" set:html={s.icon} />
               {s.handle}

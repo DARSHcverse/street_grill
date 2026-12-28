@@ -37,6 +37,18 @@ These claims were softened because they aren't confirmed. If the owner confirms 
 - [ ] Morning tea stall hours if added
 - [ ] Photo gallery
 
+## Photos wanted
+- [ ] Top-down transparent dish photos for the order set (mandi, garlic rice, wings, subs, sliders, chai, samosa, etc.) → add to `dishImg` in `menu.ts`
+- [ ] Real photo of the owner's grill to replace `public/img/grill.webp` (AI image)
+- [ ] Real lamb/mutton and fish wraps for the meat switcher (they reuse the beef/chicken images for now)
+
+## Done (28 Dec 2026)
+- [x] Scroll-scrubbed shawarma build hero (`ScrollBuild.astro`)
+- [x] Coffee-style meat switcher (`MeatSwitcher.astro`) replaces the 4 signature cards
+- [x] "Off the grill" photo band (`GrillBand.astro`)
+- [x] Order set: + on every dish, dishes fly and fall onto your table, Copy list, delivery app links (no checkout)
+- [x] Logos aspect-corrected (were stretched ~16% wide); header and footer logo sizes fixed
+
 ## Done (3 Dec 2026)
 - [x] `.gitignore`, `.env.example`, `.env.local`, `.gitattributes`
 - [x] Node updated to 22.23.5; `.nvmrc` + `engines` added (build was failing on 22.22.1)
