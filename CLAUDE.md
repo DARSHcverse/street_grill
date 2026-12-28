@@ -116,6 +116,10 @@ src/
     ShawarmaBuilder.astro ← #build "Build your shawarma": Meat → Toppings → Sauce (stacked in that order), then a 3D fold-and-roll
                         "Roll it up", then delivery links + "Add to my order set" (fires the `sg:add` event).
                         Art in public/img/builder/. Menu config (GROUPS) is in its script.
+                        "Roll it up" plays a real video per meat (public/video/wrap-*.mp4, Kling 3 Pro, ~0.5 MB each);
+                        the CSS fold animation is the fallback (reduced motion, data saver, slow load).
+    HowWeMake.astro   ← #how "How we wrap it": 3 looping wrap clips (public/video/how/, AI-made, swap for real footage);
+                        load + play only while on screen
     OrderSet.astro    ← "Set your own table" ORDER SET (see below)
     Hero.astro / Signature.astro ← old versions, no longer used on the page (kept for reference)
     Marquee.astro     ← rotated orange scrolling strip of menu words

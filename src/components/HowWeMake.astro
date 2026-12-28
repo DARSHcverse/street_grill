@@ -1,0 +1,63 @@
+---
+// "How we wrap it": three short wrap videos (AI-generated with Kling 3 Pro; swap for real
+// footage of the owner when available). Videos load and play only while on screen.
+const clips = [
+  { k: 'chicken', name: 'Chicken' },
+  { k: 'beef', name: 'Beef' },
+  { k: 'lamb', name: 'Lamb / Mutton' },
+];
+---
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <div class="how-head">
+      <div>
+        <p class="text-xs font-extrabold tracking-[0.22em] text-fire uppercase">How we wrap it</p>
+        <h2 id="how-title" class="display reveal mt-3 text-[clamp(52px,13vw,120px)]">Folded.<br /><span class="text-fire">Rolled.</span> Cut.</h2>
+      </div>
+      <p class="max-w-sm text-[17px] leading-relaxed text-cream/70">Loaded, folded in at the sides, rolled tight, wrapped in paper and cut in half, every time.</p>
+    </div>
+
+    <ul class="how-row no-scrollbar">
+      {clips.map((c) => (
+        <li class="how-card">
+          <video data-how muted loop playsinline preload="none" poster={`/video/how/${c.k}.webp`} width="720" height="720" aria-label={`A ${c.name.toLowerCase()} shawarma being folded, rolled, wrapped in paper and cut in half`}>
+            <source data-src={`/video/how/${c.k}.mp4`} type="video/mp4" />
+          </video>
+          <p class="how-name condensed">{c.name}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .how { padding: 80px 0; background: var(--color-coal); }
+  @media (min-width: 768px) { .how { padding: 112px 0; } }
+  .how-head { display: grid; gap: 20px; margin-bottom: 40px; }
+  @media (min-width: 768px) { .how-head { grid-template-columns: 1fr auto; align-items: end; } }
+  .how-row { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; }
+  @media (min-width: 768px) { .how-row { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; overflow: visible; } }
+  .how-card { scroll-snap-align: center; position: relative; border-radius: 26px; overflow: hidden; border: 1px solid rgb(255 243 228 / .08); background: var(--color-coal-2); }
+  .how-card video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .how-name { position: absolute; left: 14px; bottom: 14px; padding: 6px 14px; border-radius: 999px; background: rgb(15 13 12 / .75); backdrop-filter: blur(6px); font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+</style>
+
+<script>
+  // Load each clip the first time it comes near the screen; play only while visible.
+  const vids = [...document.querySelectorAll<HTMLVideoElement>('[data-how]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) {
+          const s = v.querySelector('source')!;
+          if (!s.src) { s.src = s.dataset.src!; v.load(); }
+          v.play().catch(() => {});
+        } else v.pause();
+      });
+    }, { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  }
+</script>

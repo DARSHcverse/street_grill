@@ -23,6 +23,7 @@ import { site } from '../data/site';
         <div class="band" id="band"></div>
       </div>
       <div class="rolled" id="rolled"></div>
+      <video class="wrapvid" id="wrapvid" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <div class="toast" id="toast"></div>
     </div>
   </div>
@@ -145,6 +146,8 @@ import { site } from '../data/site';
  .sb .finale.show{display:block;animation:sbUp .5s cubic-bezier(.2,.8,.2,1)}
 }
 @keyframes sbUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.sb .wrapvid{position:absolute;left:50%;top:50%;width:135%;height:135%;transform:translate(-50%,-50%);object-fit:cover;opacity:0;pointer-events:none;z-index:9;transition:opacity .35s ease;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 98%);mask-image:radial-gradient(closest-side,#000 70%,transparent 98%)}
+.sb .wrapvid.on{opacity:1}
 .sb .steam{position:absolute;top:30%;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,rgb(255 255 255/.5),transparent 70%);filter:blur(4px);pointer-events:none;z-index:9}
 .sb .summary{font-size:15px;line-height:1.5}
 @media (min-width:900px){.sb .chip{width:112px;padding:12px 8px 14px}.sb .chip .thumb{width:80px;height:60px}.sb .chip span{font-size:13px}.sb .tab{min-height:44px;padding:0 18px;font-size:14px}.sb .summary{font-size:16px;max-width:300px}}
@@ -198,6 +201,8 @@ const GEO={lettuce:{w:34,x:2,y:-118,r:0},chicken:{w:44,x:0,y:-2,r:90},beef:{w:44
  tomato:{w:30,x:-62,y:-48,r:-8},pickles:{w:32,x:58,y:52,r:10},onion:{w:32,x:55,y:-50,r:6},fries:{w:38,x:-50,y:42,r:-24},
  garlic:{w:36,x:-14,y:0,r:90},chilli:{w:36,x:16,y:4,r:90}};
 const WRAP={chicken:'/img/wrap-chicken.webp',beef:'/img/wrap-beef.webp',lamb:'/img/wrap-beef.webp'};
+// Real wrap videos (Kling 3 Pro, top-down, same framing as the board). Animation is the fallback.
+const VIDEO={chicken:'/video/wrap-chicken.mp4',beef:'/video/wrap-beef.mp4',lamb:'/video/wrap-lamb.mp4'};
 
 const root=document.querySelector('.sb');const $=s=>root.querySelector(s);
 const band=$('#band'),bread=$('#bread'),rolled=$('#rolled'),board=$('#board'),asm=$('#asm');
@@ -238,7 +243,7 @@ function removeLayer(k){const el=band.querySelector(`[data-k="${k}"]`);if(!el)re
 function toggle(k){const g=GROUPS.find(g=>g.items.some(([x])=>x===k));
  if(sel.has(k)){sel.delete(k);removeLayer(k)}
  else{ if(g.single){g.items.forEach(([x])=>{if(sel.has(x)){sel.delete(x);removeLayer(x)}})}
-  sel.add(k);addLayer(k);toast('+ '+NAMES[k]);
+  sel.add(k);addLayer(k);toast('+ '+NAMES[k]);if(VIDEO[k])prepVideo(k);
   if(g.id==='meat'&&tab==='meat')setTimeout(()=>{tab='toppings';renderTabs();renderChips()},650);}
  renderTabs();renderChips();summary()}
 
@@ -255,6 +260,7 @@ async function roll(){
  rolled.innerHTML=`<img src="${WRAP[meat]||ART_IMG.rolled}" alt="">`;
  const fin=()=>{root.classList.add('done');$('#finalList').textContent=picked().map(k=>NAMES[k]).join(' · ');$('#finale').classList.add('show');$('#finale').inert=false;rolling=false};
  if(reduce){asm.style.opacity=0;rolled.style.opacity=1;fin();return}
+ if(await videoRoll(meat,fin))return;
  const img=rolled.querySelector('img'); if(!img.complete) await new Promise(r=>{img.onload=img.onerror=r});
 
  // 1. the fillings slide into a neat strip down the middle
@@ -291,9 +297,27 @@ async function roll(){
  await rollAnim; steam();
  await sleep(380); fin();
 }
+/* ---------- Real video path ---------- */
+const vid=$('#wrapvid');
+const lowData=()=>navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||''));
+function prepVideo(k){ if(reduce||lowData())return; const src=VIDEO[k]; if(vid.dataset.src===src)return; vid.dataset.src=src; vid.src=src; vid.preload='auto'; vid.load(); }
+async function videoRoll(meat,fin){
+ if(!VIDEO[meat]||reduce||lowData())return false;
+ prepVideo(meat);
+ try{
+   vid.currentTime=0;
+   const started=new Promise((ok,no)=>{const t=setTimeout(()=>no('slow'),1800);vid.addEventListener('playing',()=>{clearTimeout(t);ok()},{once:true});vid.addEventListener('error',()=>{clearTimeout(t);no('err')},{once:true})});
+   await vid.play(); await started;
+ }catch(e){ vid.pause(); vid.classList.remove('on'); return false }
+ vid.classList.add('on');
+ asm.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});
+ await new Promise(r=>{vid.addEventListener('ended',r,{once:true}); setTimeout(r,(vid.duration||6)*1000+1500)});
+ steam(); await sleep(250); fin(); return true;
+}
 function steam(){for(let i=0;i<5;i++){const p=document.createElement('span');p.className='steam';p.style.left=(38+i*6)+'%';board.appendChild(p);
  p.animate([{transform:'translateY(0) scale(.6)',opacity:0},{opacity:.55,offset:.3},{transform:`translateY(-120px) translateX(${(i-2)*8}px) scale(1.6)`,opacity:0}],{duration:1600+i*120,delay:i*110,easing:'ease-out'}).onfinish=()=>p.remove()}}
 function reset(){if(rolling)return;sel.clear();band.innerHTML='';
+ vid.pause();vid.classList.remove('on');
  [band,bread,rolled,asm].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transform='';el.style.opacity=''});
  asm.querySelectorAll('.flap').forEach(f=>f.remove());
  bread.style.clipPath='inset(0 0 0 0 round 50%)';rolled.style.opacity=0;
