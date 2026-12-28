@@ -80,7 +80,10 @@ const light = tone === 'light';
         t.tabIndex = on ? 0 : -1;
         panels[j].hidden = !on;
       });
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      // Slide only the tab strip sideways (never scroll the page)
+      const strip = root.querySelector<HTMLElement>('.mt-tabs')!;
+      const t = tabs[i];
+      strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
       if (focus) tabs[i].focus();
     };
     tabs.forEach((t, i) => {
@@ -113,7 +116,7 @@ const light = tone === 'light';
 
   .mt-bar { position: sticky; top: 64px; z-index: 30; margin: 0 -20px 8px; padding: 10px 0; background: var(--bar); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   @media (min-width: 768px) { .mt-bar { top: 80px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 24px; padding: 8px; } }
-  .mt-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 20px; scroll-padding: 20px; }
+  .mt-tabs { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 0 20px; scroll-padding: 20px; }
   @media (min-width: 768px) { .mt-tabs { padding: 0; flex-wrap: wrap; } }
   .mt-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--ink); transition: background .2s, color .2s; }
   .mt-tab:hover { background: var(--line); }
